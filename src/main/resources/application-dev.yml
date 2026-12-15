@@ -1,0 +1,6 @@
+spring:
+  config:
+    import: classpath:application-real.yml
+app:
+  sql-log: ${DEV_SQL_LOG:false}
+  param-log: ${DEV_PARAM_LOG:false}

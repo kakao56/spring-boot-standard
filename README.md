@@ -11,7 +11,7 @@ JDK 21에서 아래 명령을 실행합니다. Windows에서는 gradlew.bat을 �
 java -jar build/libs/spring-boot-standard.jar
 ```
 
-[Swagger UI](http://127.0.0.1:8080/swagger-ui/index.html)에서 사원 등록 후 목록을 조회합니다. 기본 local 프로필은 별도 H2 메모리 DB 두 개를 사용합니다. 시작할 때 비어 있고 종료하면 사라집니다. 사원 API는 Oracle 전용 Mapper와 편집 서비스를 사용합니다. DB는 URL이나 본문으로 선택하지 않습니다. PostgreSQL은 별도 업무에서 주입할 수 있도록 Mapper와 Repository를 유지합니다.
+[Swagger UI](http://127.0.0.1:8080/swagger-ui/index.html)에서 사원 등록 후 목록을 조회합니다. 기본 local 프로필은 별도 H2 메모리 DB 두 개를 사용합니다. 시작할 때 비어 있고 종료하면 사라집니다. 사원 API는 Oracle 전용 Mapper와 편집 서비스를 사용합니다. DB는 URL이나 본문으로 선택하지 않습니다. PostgreSQL은 전용 설정과 빈 패키지만 제공합니다. 사원 테이블이 필요하지 않습니다.
 
 ## 첫 요청
 
@@ -37,13 +37,13 @@ curl "$base/selectEmployeeList" -H 'Content-Type: application/json' -d '{"pCompa
 ## 소스를 읽는 순서
 
 1. controller/EmployeeController에서 Swagger 예시, checkNull, 페이징과 응답을 확인합니다.
-2. mybatis/service/EmployeeQueryService와 resources/mybatis/mapper/EmployeeMapper.xml에서 두 DB가 공유하는 조회 SQL을 확인합니다. 각 SQL은 독립적으로 작성하며, 페이징은 OFFSET FETCH를 사용합니다. DBeaver에서 실행할 때는 조건에 맞게 if 태그를 제거하고 바인딩 값을 지정합니다.
+2. mybatis/service/EmployeeQueryService와 resources/mybatis/mapper/oracle/OracleEmployeeMapper.xml에서 Oracle 전용 조회 SQL을 확인합니다. 각 SQL은 독립적으로 작성하며, 페이징은 OFFSET FETCH를 사용합니다. DBeaver에서 실행할 때는 조건에 맞게 if 태그를 제거하고 바인딩 값을 지정합니다.
 3. jpa/service의 EmployeeCommandService가 트랜잭션 안에서 JPA 편집을 처리합니다. 두 DB를 한 번에 커밋하지 않습니다.
 4. config에서 MapperScan과 JPA Repository 패키지 연결을 확인합니다. common/aop/LoggingAspect가 Controller 시작과 종료를 기록합니다. 로컬에서는 테스트 데이터만 사용하세요. 파라미터와 바인딩된 SQL이 Log4j2 로그에 보입니다.
 
 ## 실제 DB 연결
 
-빈 전용 스키마에 sql/oracle.sql과 sql/postgres.sql을 각각 적용합니다. JDBC URL과 계정은 환경변수 ORACLE_URL, ORACLE_USER, ORACLE_PASSWORD, POSTGRES_URL, POSTGRES_USER, POSTGRES_PASSWORD로 설정합니다. 두 DB 모두 필요합니다.
+Oracle 전용 빈 스키마에 sql/oracle.sql을 적용합니다. PostgreSQL은 연결만 설정합니다. JDBC URL과 계정은 환경변수 ORACLE_URL, ORACLE_USER, ORACLE_PASSWORD, POSTGRES_URL, POSTGRES_USER, POSTGRES_PASSWORD로 설정합니다. 두 DB 모두 필요합니다.
 
 ```sh
 java -jar build/libs/spring-boot-standard.jar --spring.profiles.active=real
@@ -86,4 +86,21 @@ POST 경로의 마지막 부분과 Controller, Service, Mapper, MyBatis SQL ID�
 
 키 클래스는 Serializable을 구현하고 값 기반 equals와 hashCode를 제공합니다. 저장 후 키는 변경하지 않습니다. Repository의 두 번째 타입은 해당 키 클래스입니다. 직접 할당한 ID는 Spring Data의 save가 merge를 호출할 수 있어 등록 전용 예제는 persist를 사용합니다.
 
-[단일키와 복합키 저장 및 재조회 예제](src/test/java/com/standard/jpa/entity/EmbeddedIdTest.java)는 테스트 전용입니다. 배포용 JAR과 실제 DB 스키마에는 포함되지 않습니다.
+[단일키와 복합키 저장 및 재조회 예제](src/test/java/com/standard/jpa/entity/oracle/EmbeddedIdTest.java)는 테스트 전용입니다. 배포용 JAR과 실제 DB 스키마에는 포함되지 않습니다.
+
+## 업무 추가 기준
+
+| DB | Mapper 패키지 (com.standard 하위) | XML 자동 탐색 (resources 하위) | 변수명 예시 |
+| --- | --- | --- | --- |
+| Oracle | mybatis.mapper.oracle | mybatis/mapper/oracle/**/*.xml | oracleEmployeeMapper |
+| PostgreSQL | mybatis.mapper.postgresql | mybatis/mapper/postgresql/**/*.xml | postgreSqlDepartmentMapper |
+
+DB마다 인터페이스와 XML을 독립적으로 작성하고 XML namespace에 해당 인터페이스의 전체 경로를 지정합니다. JPA도 jpa.entity와 jpa.repository 아래에서 oracle, postgresql로 구분합니다. PostgreSQL 검증용 Mapper는 테스트에만 포함됩니다.
+
+MyBatis 자동 매핑 시 CamelMapWrapperFactory가 EMP_NO를 empNo로 변환합니다. 이후 CamelMap은 HashMap과 똑같이 동작합니다. 서비스에서 EMP_NO를 추가해도 기존 empNo를 덮어쓰지 않습니다. ExcelUtil.download에는 파일명, 시트명, 순서가 있는 컬럼 목록, 데이터를 전달합니다. null은 엑셀에서만 빈칸으로 표시합니다.
+
+## 개발 로그와 오류 응답
+
+실제 개발 DB는 dev 프로필에서 real 접속 환경변수를 그대로 사용합니다. DEV_SQL_LOG와 DEV_PARAM_LOG는 기본 false입니다. DEV_SQL_LOG=true는 바인딩된 값을 그대로 기록하므로 비식별 테스트 데이터에서만 사용하세요. AOP의 키 이름 기반 마스킹은 SQL에는 적용되지 않습니다. 새로운 민감 항목은 LoggingAspect에서 검토하세요. Log4j2 콘솔 설정은 log4j2-spring.xml에 있습니다.
+
+필수값 누락은 기존 키 목록을 반환합니다. 잘못된 JSON 및 숫자 형식은 400, 존재하지 않는 편집 대상은 404, 예상하지 못한 오류는 500과 message를 반환합니다.

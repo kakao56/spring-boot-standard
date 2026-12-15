@@ -5,8 +5,3 @@ spring:
     open-in-view: false
 server:
   address: 127.0.0.1
-logging:
-  level:
-    root: WARN
-    com.standard: INFO
-    p6spy: INFO

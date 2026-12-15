@@ -14,23 +14,24 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @RequiredArgsConstructor
 public class EmployeeQueryService {
-  private final OracleEmployeeMapper mapper;
+  private final OracleEmployeeMapper oracleEmployeeMapper;
 
   public long selectEmployeeCount(Map<String, Object> params) {
-    long totalCount = ((Number) mapper.selectEmployeeCount(params).get("totalCount")).longValue();
+    long totalCount =
+        ((Number) oracleEmployeeMapper.selectEmployeeCount(params).get("totalCount")).longValue();
     log.info("Total Count = {}", totalCount);
     return totalCount;
   }
 
   public List<CamelMap> selectEmployeeList(Map<String, Object> params) {
-    var rList = mapper.selectEmployeeList(params);
+    var rList = oracleEmployeeMapper.selectEmployeeList(params);
     log.info("Result Count = {}", rList.size());
     return rList;
   }
 
   /** 검색 조건에 맞는 전체 사원을 엑셀용으로 조회한다. */
   public List<CamelMap> selectEmployeeExcelList(Map<String, Object> params) {
-    var rList = mapper.selectEmployeeExcelList(params);
+    var rList = oracleEmployeeMapper.selectEmployeeExcelList(params);
     log.info("Result Count = {}", rList.size());
     return rList;
   }
@@ -42,7 +43,7 @@ public class EmployeeQueryService {
             MapUtil.getString(paramMap, "pCompanyCd"),
             "pEmpNo",
             MapUtil.getLong(paramMap, "pEmpNo"));
-    var rMap = mapper.selectEmployeeDetail(params);
+    var rMap = oracleEmployeeMapper.selectEmployeeDetail(params);
     log.info("Result Count = {}", rMap == null ? 0 : 1);
     return rMap == null ? new CamelMap() : rMap;
   }

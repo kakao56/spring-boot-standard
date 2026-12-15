@@ -28,32 +28,59 @@ class EmployeeTest {
     return mvc.perform(post("/api/employee/" + path).contentType("application/json").content(body));
   }
 
-  @Autowired com.standard.mybatis.mapper.postgres.PostgresEmployeeMapper postgres;
-  @Autowired com.standard.jpa.repository.postgres.PostgresEmployeeRepository repository;
+  @Autowired
+  @org.springframework.beans.factory.annotation.Qualifier("oracleSession")
+  org.apache.ibatis.session.SqlSessionFactory oracleSession;
+
+  @Autowired
+  @org.springframework.beans.factory.annotation.Qualifier("postgresSession")
+  org.apache.ibatis.session.SqlSessionFactory postgresSession;
+
+  @Autowired com.standard.mybatis.mapper.postgresql.PostgreSqlProbeMapper postgreSqlProbeMapper;
 
   @Test
-  void postgresIsIndependent() throws Exception {
-    long id =
-        repository
-            .save(com.standard.jpa.entity.Employee.builder().companyCd("B").empNm("테스트").build())
-            .getEmpNo();
-    try {
-      assertEquals(
-          1,
-          ((Number)
-                  postgres
-                      .selectEmployeeCount(java.util.Map.of("pCompanyCd", "B"))
-                      .get("totalCount"))
-              .longValue());
-      call(
-              "selectEmployeeList",
-              """
-              {"pCompanyCd":"B","db":"postgres"}
-              """)
-          .andExpect(jsonPath("$.totalCount").value(0));
-    } finally {
-      repository.deleteById(id);
-    }
+  void postgresIsIndependent() {
+    String employee = "com.standard.mybatis.mapper.oracle.OracleEmployeeMapper.selectEmployeeList";
+    String probe = "com.standard.mybatis.mapper.postgresql.PostgreSqlProbeMapper.selectProbe";
+    var oracle = oracleSession.getConfiguration();
+    var postgres = postgresSession.getConfiguration();
+    assertEquals(true, oracle.hasStatement(employee));
+    assertEquals(false, postgres.hasStatement(employee));
+    assertEquals(false, oracle.hasStatement(probe));
+    assertEquals(true, postgres.hasStatement(probe));
+    assertEquals(1, postgreSqlProbeMapper.selectProbe());
+  }
+
+  @Autowired com.standard.mybatis.service.EmployeeQueryService query;
+
+  @Test
+  void onlyJdbcColumnsAreConverted() throws Exception {
+    var request = java.util.Map.of("pCompanyCd", "CAMEL", "pEmpNm", "test");
+    var response =
+        call("insertEmployee", json.writeValueAsString(request))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsByteArray();
+    String id = json.readTree(response).get("empNo").asText();
+    var rMap = query.selectEmployeeDetail(java.util.Map.of("pCompanyCd", "CAMEL", "pEmpNo", id));
+    assertEquals(id, rMap.get("empNo").toString());
+    assertEquals(false, rMap.containsKey("EMP_NO"));
+    rMap.put("EMP_NO", "service");
+    rMap.putAll(java.util.Map.of("my_KEY", 42));
+    rMap.put("NULL_VALUE", null);
+    assertEquals(id, rMap.get("empNo").toString());
+    assertEquals("service", rMap.get("EMP_NO"));
+    assertEquals(42, rMap.get("my_KEY"));
+    assertEquals(true, rMap.containsKey("NULL_VALUE"));
+    assertEquals(null, rMap.get("NULL_VALUE"));
+  }
+
+  @Test
+  void malformedJson() throws Exception {
+    call("insertEmployee", "{")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.message").exists());
   }
 
   @Test
@@ -80,11 +107,6 @@ class EmployeeTest {
         .andExpect(jsonPath("$.pageSize").value(20))
         .andExpect(jsonPath("$.totalCount").value(1))
         .andExpect(jsonPath("$.list[0].empNm").value("김테스트"));
-    assertEquals(
-        0,
-        ((Number)
-                postgres.selectEmployeeCount(java.util.Map.of("pCompanyCd", "A")).get("totalCount"))
-            .longValue());
     call(
             "selectEmployeeList",
             """

@@ -31,6 +31,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 @RequestMapping("/api/employee")
 public class EmployeeController {
+  private static final List<ExcelUtil.Column> EMPLOYEE_COLUMNS =
+      List.of(
+          new ExcelUtil.Column("empNo", "사번"),
+          new ExcelUtil.Column("companyCd", "회사 코드"),
+          new ExcelUtil.Column("empNm", "사원명"));
+
   private final EmployeeQueryService query;
   private final EmployeeCommandService command;
 
@@ -68,7 +74,8 @@ public class EmployeeController {
     queryMap.put("pEmpNm", getString(paramMap, "pEmpNm"));
     String type = getString(paramMap, "pType");
     if (EXCEL.equalsIgnoreCase(type)) {
-      return ExcelUtil.employees(query.selectEmployeeExcelList(queryMap));
+      return ExcelUtil.download(
+          "employees.xlsx", "사원", EMPLOYEE_COLUMNS, query.selectEmployeeExcelList(queryMap));
     }
 
     int page = PageUtil.setPaging(paramMap, queryMap);

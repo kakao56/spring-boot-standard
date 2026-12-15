@@ -1,4 +1,4 @@
-package com.standard.jpa.entity;
+package com.standard.jpa.entity.oracle;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

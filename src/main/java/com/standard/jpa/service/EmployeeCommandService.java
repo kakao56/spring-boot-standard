@@ -5,7 +5,7 @@ import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 import com.standard.common.constant.Standard;
 import com.standard.common.util.MapUtil;
-import com.standard.jpa.entity.Employee;
+import com.standard.jpa.entity.oracle.Employee;
 import com.standard.jpa.repository.oracle.OracleEmployeeRepository;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 @Transactional(Standard.ORACLE_TX)
 public class EmployeeCommandService {
-  private final OracleEmployeeRepository repository;
+  private final OracleEmployeeRepository oracleEmployeeRepository;
 
   /** 사원을 등록하고 생성된 사번을 반환한다. */
   public Map<String, Long> insertEmployee(Map<String, String> paramMap) {
@@ -27,7 +27,7 @@ public class EmployeeCommandService {
             .companyCd(field(paramMap, "pCompanyCd", 30))
             .empNm(field(paramMap, "pEmpNm", 100))
             .build();
-    return Map.of("empNo", repository.save(employee).getEmpNo());
+    return Map.of("empNo", oracleEmployeeRepository.save(employee).getEmpNo());
   }
 
   /** 사원명을 변경한다. */
@@ -41,13 +41,13 @@ public class EmployeeCommandService {
   /** 요청한 회사 소속 사원만 삭제한다. */
   public Map<String, Long> deleteEmployee(Map<String, String> paramMap) {
     Employee employee = selectEmployee(paramMap);
-    repository.delete(employee);
+    oracleEmployeeRepository.delete(employee);
     return Map.of("empNo", employee.getEmpNo());
   }
 
   private Employee selectEmployee(Map<String, String> paramMap) {
     String company = field(paramMap, "pCompanyCd", 30);
-    return repository
+    return oracleEmployeeRepository
         .findById(MapUtil.getLong(paramMap, "pEmpNo"))
         .filter(e -> company.equals(e.getCompanyCd()))
         .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "사원 없음"));

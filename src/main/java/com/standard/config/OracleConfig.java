@@ -39,7 +39,7 @@ public class OracleConfig {
 
   @Bean
   SqlSessionFactory oracleSession(@Qualifier("oracleSource") DataSource source) throws Exception {
-    return Database.session(source);
+    return Database.session(source, "oracle");
   }
 
   @Bean

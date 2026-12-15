@@ -1,4 +1,4 @@
-package com.standard.jpa.entity;
+package com.standard.jpa.entity.oracle;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -11,7 +11,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/** 두 DB의 동일한 사원 테이블 구조를 공유한다. */
+/** Oracle 사원 테이블. 사번은 DB에서 생성한다. */
 @Entity
 @Table(name = "employee")
 @Getter

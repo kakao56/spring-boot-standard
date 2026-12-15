@@ -1,9 +1,9 @@
 package com.standard.common.aop;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Pattern;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -19,30 +19,42 @@ public class LoggingAspect {
   @Value("${app.param-log:false}")
   private boolean showValues;
 
-  @Around("execution(public * com.standard.controller.*Controller.*(..))")
+  @Around("execution(public * com.standard.controller..*Controller.*(..))")
   public Object logRequest(ProceedingJoinPoint point) throws Throwable {
     String method = point.getSignature().toShortString();
     log.info("========== START {} ==========", method);
     try {
       for (Object arg : point.getArgs()) {
         if (arg instanceof Map<?, ?> map) {
-          Map<String, String> safe = new HashMap<>();
-          for (String key :
-              List.of("pCompanyCd", "pEmpNo", "pEmpNm", "pPageNo", "pPageSize", "pType")) {
-            if (map.containsKey(key)) {
-              safe.put(
-                  key,
-                  showValues
-                      ? Objects.toString(map.get(key), "").replaceAll("[\\r\\n]", " ")
-                      : "***");
-            }
-          }
-          log.info("PARAM = {}", safe);
+          log.info("PARAM = {}", safeParams(map, showValues));
         }
       }
       return point.proceed();
     } finally {
       log.info("========== END {} ==========", method);
     }
+  }
+
+  private static final Pattern SENSITIVE =
+      Pattern.compile(
+          "password|passwd|pwd|secret|token|authorization|cookie|apikey|privatekey|credential|email|phone|mobile|ssn|cardno|empnm|name|주민번호|비밀번호",
+          Pattern.CASE_INSENSITIVE);
+
+  static Map<String, String> safeParams(Map<?, ?> params, boolean show) {
+    Map<String, String> safe = new HashMap<>();
+    params.forEach(
+        (key, value) -> {
+          String label = Objects.toString(key, "").replaceAll("[\\p{Cntrl}]", " ");
+          boolean hide =
+              !show
+                  || SENSITIVE.matcher(label.replaceAll("[^a-zA-Z0-9가-힣]", "")).find()
+                  || !(value == null
+                      || value instanceof String
+                      || value instanceof Number
+                      || value instanceof Boolean);
+          safe.put(
+              label, hide ? "***" : Objects.toString(value, "").replaceAll("[\\p{Cntrl}]", " "));
+        });
+    return safe;
   }
 }

@@ -18,10 +18,10 @@ import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 /** Postgres 전용 Mapper와 Repository 연결 */
 @Configuration
 @MapperScan(
-    basePackages = "com.standard.mybatis.mapper.postgres",
+    basePackages = "com.standard.mybatis.mapper.postgresql",
     sqlSessionFactoryRef = "postgresSession")
 @EnableJpaRepositories(
-    basePackages = "com.standard.jpa.repository.postgres",
+    basePackages = "com.standard.jpa.repository.postgresql",
     entityManagerFactoryRef = "postgresEntities",
     transactionManagerRef = Standard.POSTGRES_TX)
 public class PostgresConfig {
@@ -40,13 +40,13 @@ public class PostgresConfig {
   @Bean
   SqlSessionFactory postgresSession(@Qualifier("postgresSource") DataSource source)
       throws Exception {
-    return Database.session(source);
+    return Database.session(source, "postgresql");
   }
 
   @Bean
   LocalContainerEntityManagerFactoryBean postgresEntities(
       @Qualifier("postgresSource") DataSource source, @Value("${app.ddl:validate}") String ddl) {
-    return Database.entities(source, "postgres", ddl);
+    return Database.entities(source, "postgresql", ddl);
   }
 
   @Bean
