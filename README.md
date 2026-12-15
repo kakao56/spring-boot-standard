@@ -18,8 +18,8 @@ java -jar build/libs/spring-boot-standard.jar
 ```sh
 base=http://127.0.0.1:8080/api/employee
 curl "$base/insert" -H 'Content-Type: application/json' -d '{"companyCd":"1000","empNm":"홍길동"}'
-curl "$base/list" -H 'Content-Type: application/json' -d '{"companyCd":"1000","pageNo":"1","pageSize":"20"}'
-curl "$base/list" -H 'Content-Type: application/json' -d '{"companyCd":"1000","type":"EXCEL"}' -o employees.xlsx
+curl "$base/selectEmployeeList" -H 'Content-Type: application/json' -d '{"companyCd":"1000","pageNo":"1","pageSize":"20"}'
+curl "$base/selectEmployeeList" -H 'Content-Type: application/json' -d '{"companyCd":"1000","type":"EXCEL"}' -o employees.xlsx
 ```
 
 모든 업무 API는 POST /api/employee 아래에 있습니다. 요청은 문자열 키와 값으로 구성된 JSON 객체입니다. 필수값 누락, null, 공백은 HTTP 400입니다.
@@ -27,8 +27,8 @@ curl "$base/list" -H 'Content-Type: application/json' -d '{"companyCd":"1000","t
 | 경로 | 필수 키 | 동작 |
 |---|---|---|
 | /insert | companyCd, empNm | 자동 발급된 empNo 반환 |
-| /list | companyCd | empNm 정확히 일치 검색, pageNo 기본 1, pageSize 기본 20 및 최대 1000 |
-| /detail | companyCd, empNo | 없으면 빈 객체 |
+| /selectEmployeeList | companyCd | empNm 정확히 일치 검색, pageNo 기본 1, pageSize 기본 20 및 최대 1000 |
+| /selectEmployeeDetail | companyCd, empNo | 없으면 빈 객체 |
 | /update | companyCd, empNo, empNm | 사원명 변경 |
 | /delete | companyCd, empNo | 사원 삭제 |
 
@@ -66,3 +66,8 @@ Java 소스와 테스트에는 google-java-format 1.25.2 기본 스타일을 사
 - 목록은 `List<CamelMap>`이며 페이징 응답 Map의 `list`에 담습니다. 첫 페이지에는 `totalCount`를 포함합니다.
 - 상세는 `CamelMap`이며 결과가 없으면 `{}`를 반환합니다. 목록이 비면 `list`는 `[]`입니다.
 - COUNT 결과의 `total_count`는 `totalCount`로 변환합니다. 편집 응답은 사번을 담은 Map입니다.
+
+
+## 조회 이름 규칙
+
+POST 경로의 마지막 부분과 Controller, Service, Mapper, MyBatis SQL ID에 같은 이름을 씁니다. 목록은 `selectEmployeeList`, 상세는 `selectEmployeeDetail`입니다. 목록 요청에서 첫 페이지 건수는 `selectEmployeeCount`, `type=EXCEL` 다운로드는 `selectEmployeeExcelList`를 내부 호출합니다.

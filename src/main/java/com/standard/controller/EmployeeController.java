@@ -40,7 +40,7 @@ public class EmployeeController {
   private final EmployeeCommandService command;
 
   /** 첫 페이지에서만 전체 건수를 확인한다. */
-  @PostMapping("/list")
+  @PostMapping("/selectEmployeeList")
   @Operation(
       summary = "사원 목록 조회",
       description = "회사별 사원 조회. empNm은 일치 검색, EXCEL은 전체 다운로드",
@@ -55,7 +55,7 @@ public class EmployeeController {
                                   """
 {"companyCd":"1000","empNm":"","pageNo":"1","pageSize":"20","type":"LIST"}
 """))))
-  public ResponseEntity<?> selectList(@RequestBody Map<String, String> paramMap)
+  public ResponseEntity<?> selectEmployeeList(@RequestBody Map<String, String> paramMap)
       throws IOException {
     require(paramMap, List.of("companyCd"));
     Map<String, Object> params = new HashMap<>();
@@ -63,7 +63,7 @@ public class EmployeeController {
     params.put("empNm", getString(paramMap, "empNm"));
     String type = getString(paramMap, "type");
     if (EXCEL.equalsIgnoreCase(type)) {
-      return ExcelUtil.employees(query.list(params));
+      return ExcelUtil.employees(query.selectEmployeeExcelList(params));
     }
     if (!type.isEmpty() && !LIST.equalsIgnoreCase(type)) {
       throw invalid("type");
@@ -77,8 +77,8 @@ public class EmployeeController {
     params.put("offset", (page - 1L) * size);
     params.put("pageSize", size);
 
-    Long total = page == 1 ? query.count(params) : null;
-    List<CamelMap> rows = page > 1 || total > 0 ? query.list(params) : List.of();
+    Long total = page == 1 ? query.selectEmployeeCount(params) : null;
+    List<CamelMap> rows = page > 1 || total > 0 ? query.selectEmployeeList(params) : List.of();
     Map<String, Object> result = new LinkedHashMap<>();
     result.put("pageNo", page);
     result.put("pageSize", size);
@@ -90,7 +90,7 @@ public class EmployeeController {
   }
 
   /** 단건 조회 결과가 없으면 빈 객체를 반환한다. */
-  @PostMapping("/detail")
+  @PostMapping("/selectEmployeeDetail")
   @Operation(
       summary = "사원 상세 조회",
       description = "회사 코드와 사번으로 조회한다.",
@@ -105,10 +105,11 @@ public class EmployeeController {
                                   """
                                   {"companyCd":"1000","empNo":"1"}
                                   """))))
-  public ResponseEntity<CamelMap> selectDetail(@RequestBody Map<String, String> paramMap) {
+  public ResponseEntity<CamelMap> selectEmployeeDetail(@RequestBody Map<String, String> paramMap) {
     require(paramMap, List.of("companyCd", "empNo"));
     return ResponseEntity.ok(
-        query.detail(Map.of("companyCd", getString(paramMap, "companyCd"), "empNo", id(paramMap))));
+        query.selectEmployeeDetail(
+            Map.of("companyCd", getString(paramMap, "companyCd"), "empNo", id(paramMap))));
   }
 
   /** 사원 등록 */

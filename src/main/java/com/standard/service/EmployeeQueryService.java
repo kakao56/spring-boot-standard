@@ -15,20 +15,27 @@ import org.springframework.stereotype.Service;
 public class EmployeeQueryService {
   private final OracleEmployeeMapper mapper;
 
-  public long count(Map<String, Object> params) {
-    long total = ((Number) mapper.selectCount(params).get("totalCount")).longValue();
+  public long selectEmployeeCount(Map<String, Object> params) {
+    long total = ((Number) mapper.selectEmployeeCount(params).get("totalCount")).longValue();
     log.info("Total Count = {}", total);
     return total;
   }
 
-  public List<CamelMap> list(Map<String, Object> params) {
-    var rows = mapper.selectList(params);
+  public List<CamelMap> selectEmployeeList(Map<String, Object> params) {
+    var rows = mapper.selectEmployeeList(params);
     log.info("Result Count = {}", rows.size());
     return rows;
   }
 
-  public CamelMap detail(Map<String, Object> params) {
-    var row = mapper.selectDetail(params);
+  /** 검색 조건에 맞는 전체 사원을 엑셀용으로 조회한다. */
+  public List<CamelMap> selectEmployeeExcelList(Map<String, Object> params) {
+    var rows = mapper.selectEmployeeExcelList(params);
+    log.info("Result Count = {}", rows.size());
+    return rows;
+  }
+
+  public CamelMap selectEmployeeDetail(Map<String, Object> params) {
+    var row = mapper.selectEmployeeDetail(params);
     log.info("Result Count = {}", row == null ? 0 : 1);
     return row == null ? new CamelMap() : row;
   }

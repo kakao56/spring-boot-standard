@@ -6,9 +6,11 @@ import java.util.Map;
 
 /** DB별 Mapper가 공유하는 조회 계약 */
 public interface EmployeeMapper {
-  CamelMap selectCount(Map<String, Object> params);
+  CamelMap selectEmployeeCount(Map<String, Object> params);
 
-  List<CamelMap> selectList(Map<String, Object> params);
+  List<CamelMap> selectEmployeeList(Map<String, Object> params);
 
-  CamelMap selectDetail(Map<String, Object> params);
+  List<CamelMap> selectEmployeeExcelList(Map<String, Object> params);
+
+  CamelMap selectEmployeeDetail(Map<String, Object> params);
 }

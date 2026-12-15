@@ -37,10 +37,13 @@ class EmployeeTest {
     try {
       assertEquals(
           1,
-          ((Number) postgres.selectCount(java.util.Map.of("companyCd", "B")).get("totalCount"))
+          ((Number)
+                  postgres
+                      .selectEmployeeCount(java.util.Map.of("companyCd", "B"))
+                      .get("totalCount"))
               .longValue());
       call(
-              "list",
+              "selectEmployeeList",
               """
               {"companyCd":"B","db":"postgres"}
               """)
@@ -68,27 +71,28 @@ class EmployeeTest {
             .getContentAsByteArray();
     long id = json.readTree(response).get("empNo").asLong();
     String key = "{\"companyCd\":\"A\",\"empNo\":\"" + id + "\"}";
-    call("list", company)
+    call("selectEmployeeList", company)
         .andExpect(jsonPath("$.pageNo").value(1))
         .andExpect(jsonPath("$.pageSize").value(20))
         .andExpect(jsonPath("$.totalCount").value(1))
         .andExpect(jsonPath("$.list[0].empNm").value("김테스트"));
     assertEquals(
         0,
-        ((Number) postgres.selectCount(java.util.Map.of("companyCd", "A")).get("totalCount"))
+        ((Number)
+                postgres.selectEmployeeCount(java.util.Map.of("companyCd", "A")).get("totalCount"))
             .longValue());
     call(
-            "list",
+            "selectEmployeeList",
             """
             {"companyCd":"A","pageNo":"2"}
             """)
         .andExpect(jsonPath("$.totalCount").doesNotExist())
         .andExpect(jsonPath("$.list").isEmpty());
     call("update", key.replace("}", ",\"empNm\":\"수정\"}")).andExpect(status().isOk());
-    call("detail", key).andExpect(jsonPath("$.empNm").value("수정"));
+    call("selectEmployeeDetail", key).andExpect(jsonPath("$.empNm").value("수정"));
     byte[] file =
         call(
-                "list",
+                "selectEmployeeList",
                 """
                 {"companyCd":"A","type":"EXCEL","pageNo":"2"}
                 """)
@@ -100,7 +104,7 @@ class EmployeeTest {
       assertEquals("수정", book.getSheetAt(0).getRow(1).getCell(2).getStringCellValue());
     }
     call("delete", key).andExpect(status().isOk());
-    call("detail", key).andExpect(content().string("{}"));
+    call("selectEmployeeDetail", key).andExpect(content().string("{}"));
   }
 
   @Test
@@ -113,11 +117,16 @@ class EmployeeTest {
           "{\"companyCd\":\"A\",\"pageNo\":\"0\"}",
           "{\"companyCd\":\"A\",\"pageSize\":\"abc\"}"
         }) {
-      call("list", body).andExpect(status().isBadRequest());
+      call("selectEmployeeList", body).andExpect(status().isBadRequest());
     }
     mvc.perform(get("/v3/api-docs"))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.paths['/api/employee/list'].post").exists())
+        .andExpect(
+            jsonPath("$.paths['/api/employee/selectEmployeeList'].post.operationId")
+                .value("selectEmployeeList"))
+        .andExpect(
+            jsonPath("$.paths['/api/employee/selectEmployeeDetail'].post.operationId")
+                .value("selectEmployeeDetail"))
         .andExpect(
             content()
                 .string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("{db}"))))

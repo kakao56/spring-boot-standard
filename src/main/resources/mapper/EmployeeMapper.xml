@@ -8,20 +8,23 @@
             AND emp_nm = #{empNm}
         </if>
     </sql>
-    <select id="selectCount" resultType="com.standard.common.util.CamelMap">
+    <select id="selectEmployeeCount" resultType="com.standard.common.util.CamelMap">
         SELECT COUNT(*) AS total_count FROM employee
         <include refid="condition"/>
     </select>
-    <select id="selectList" resultType="com.standard.common.util.CamelMap">
+    <sql id="employeeRows">
         SELECT emp_no, company_cd, emp_nm FROM employee
         <include refid="condition"/>
         ORDER BY emp_no
-        <!-- 엑셀에서는 페이징을 생략한다. -->
-        <if test="offset != null">
-            OFFSET #{offset} ROWS FETCH NEXT #{pageSize} ROWS ONLY
-        </if>
+    </sql>
+    <select id="selectEmployeeList" resultType="com.standard.common.util.CamelMap">
+        <include refid="employeeRows"/>
+        OFFSET #{offset} ROWS FETCH NEXT #{pageSize} ROWS ONLY
     </select>
-    <select id="selectDetail" resultType="com.standard.common.util.CamelMap">
+    <select id="selectEmployeeExcelList" resultType="com.standard.common.util.CamelMap">
+        <include refid="employeeRows"/>
+    </select>
+    <select id="selectEmployeeDetail" resultType="com.standard.common.util.CamelMap">
         SELECT emp_no, company_cd, emp_nm FROM employee
         WHERE company_cd = #{companyCd} AND emp_no = #{empNo}
     </select>
