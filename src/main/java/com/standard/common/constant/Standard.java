@@ -2,10 +2,18 @@ package com.standard.common.constant;
 
 /** API와 DB 설정에서 공유하는 상수 */
 public interface Standard {
-    /** 기본 페이지 크기와 상한 */
-    int PAGE_SIZE = 20, MAX_SIZE = 1000;
-    /** 조회 유형 */
-    String LIST = "LIST", EXCEL = "EXCEL";
-    /** 편집 서비스가 사용할 DB별 트랜잭션 매니저 */
-    String ORACLE_TX = "oracleTx", POSTGRES_TX = "postgresTx";
+  /** 기본 페이지 크기와 상한 */
+  int PAGE_SIZE = 20;
+
+  int MAX_SIZE = 1000;
+
+  /** 조회 유형 */
+  String LIST = "LIST";
+
+  String EXCEL = "EXCEL";
+
+  /** 편집 서비스가 사용할 DB별 트랜잭션 매니저 */
+  String ORACLE_TX = "oracleTx";
+
+  String POSTGRES_TX = "postgresTx";
 }
