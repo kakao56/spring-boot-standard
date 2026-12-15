@@ -28,9 +28,14 @@ class CommonTest {
     data.put("memo", null);
     var result =
         ExcelUtil.download(
-            "test.xlsx", "비고", List.of(new ExcelUtil.Column("memo", "설명")), List.of(data));
+            java.util.Map.of(
+                "pFileName",
+                "비고.xlsx",
+                "pColumns",
+                List.of(java.util.Map.of("key", "memo", "label", "설명", "type", "STRING"))),
+            List.of(data));
     try (var book = new XSSFWorkbook(new ByteArrayInputStream(result.getBody()))) {
-      var sheet = book.getSheet("비고");
+      var sheet = book.getSheetAt(0);
       assertEquals("설명", sheet.getRow(0).getCell(0).getStringCellValue());
       assertEquals("", sheet.getRow(1).getCell(0).getStringCellValue());
     }

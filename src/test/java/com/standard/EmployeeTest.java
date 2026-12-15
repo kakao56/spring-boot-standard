@@ -139,13 +139,17 @@ class EmployeeTest {
         call(
                 "selectEmployeeList",
                 """
-                {"pCompanyCd":"A","pType":"EXCEL","pPageNo":"2"}
-                """)
+{"pCompanyCd":"A","pType":"EXCEL","pPageNo":2,"pFileName":"사원목록","pColumns":[{"key":"empNo","label":"사번","type":"NUMBER"},{"key":"companyCd","label":"Code","type":"STRING"},{"key":"empNm","label":"이름","type":"STRING"}]}
+""")
             .andExpect(status().isOk())
             .andReturn()
             .getResponse()
             .getContentAsByteArray();
     try (var book = new XSSFWorkbook(new ByteArrayInputStream(file))) {
+      assertEquals("사번", book.getSheetAt(0).getRow(0).getCell(0).getStringCellValue());
+      assertEquals(
+          org.apache.poi.ss.usermodel.CellType.NUMERIC,
+          book.getSheetAt(0).getRow(1).getCell(0).getCellType());
       assertEquals("수정", book.getSheetAt(0).getRow(1).getCell(2).getStringCellValue());
     }
     call("deleteEmployee", key).andExpect(status().isOk());
@@ -209,8 +213,8 @@ class EmployeeTest {
         call(
                 "selectEmployeeList",
                 """
-                {"pCompanyCd":"SORT","pEmpNm":"Z","pType":"excel"}
-                """)
+{"pCompanyCd":"SORT","pEmpNm":"Z","pType":"excel","pFileName":"사원목록","pColumns":[{"key":"empNo","label":"사번","type":"NUMBER"},{"key":"companyCd","label":"Code","type":"STRING"},{"key":"empNm","label":"이름","type":"STRING"}]}
+""")
             .andExpect(status().isOk())
             .andReturn()
             .getResponse()
@@ -223,6 +227,12 @@ class EmployeeTest {
 
   @Test
   void validationAndDocs() throws Exception {
+    call(
+            "selectEmployeeList",
+            """
+{"pCompanyCd":"A","pType":"EXCEL","pFileName":"test","pColumns":[]}
+""")
+        .andExpect(status().isBadRequest());
     for (String body :
         new String[] {
           "{}",

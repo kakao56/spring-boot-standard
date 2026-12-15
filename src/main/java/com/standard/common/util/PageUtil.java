@@ -9,15 +9,15 @@ import org.springframework.web.server.ResponseStatusException;
 public final class PageUtil {
   private PageUtil() {}
 
-  public static int setPaging(Map<String, String> paramMap, Map<String, Object> queryMap) {
-    int page = MapUtil.getInteger(paramMap, "pPageNo", 1);
-    int size = MapUtil.getInteger(paramMap, "pPageSize", Standard.PAGE_SIZE);
+  public static int setPaging(Map<String, Object> pMap) {
+    int page = MapUtil.getInteger(pMap, "pPageNo", 1);
+    int size = MapUtil.getInteger(pMap, "pPageSize", Standard.PAGE_SIZE);
     if (page < 1 || size < 1 || size > Standard.MAX_SIZE) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "pPageNo 또는 pPageSize 범위 오류");
     }
-    queryMap.put("pPageNo", page);
-    queryMap.put("pPageSize", size);
-    queryMap.put("pOffset", (page - 1L) * size);
+    pMap.put("pPageNo", page);
+    pMap.put("pPageSize", size);
+    pMap.put("pOffset", (page - 1L) * size);
     return page;
   }
 }

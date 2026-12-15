@@ -19,10 +19,10 @@ java -jar build/libs/spring-boot-standard.jar
 base=http://127.0.0.1:8080/api/employee
 curl "$base/insertEmployee" -H 'Content-Type: application/json' -d '{"pCompanyCd":"1000","pEmpNm":"홍길동"}'
 curl "$base/selectEmployeeList" -H 'Content-Type: application/json' -d '{"pCompanyCd":"1000","pPageNo":"1","pPageSize":"20"}'
-curl "$base/selectEmployeeList" -H 'Content-Type: application/json' -d '{"pCompanyCd":"1000","pType":"EXCEL"}' -o employees.xlsx
+curl "$base/selectEmployeeList" -H 'Content-Type: application/json' -d '{"pCompanyCd":"1000","pType":"EXCEL","pFileName":"사원목록","pColumns":[{"key":"empNo","label":"사번","type":"NUMBER"},{"key":"companyCd","label":"Code","type":"STRING"},{"key":"empNm","label":"이름","type":"STRING"}]}' -o employees.xlsx
 ```
 
-모든 업무 API는 POST /api/employee 아래에 있습니다. 요청은 문자열 키와 값으로 구성된 JSON 객체입니다. 입력 키에만 p 접두어를 붙입니다. 필수값 누락, null, 공백은 HTTP 400과 필수 키 전체 목록을 반환합니다.
+모든 업무 API는 POST /api/employee 아래에 있습니다. 요청 JSON은 `Map<String, Object> pMap`으로 받습니다. 입력 키에만 p 접두어를 붙입니다. 필수값 누락, null, 공백은 HTTP 400과 필수 키 전체 목록을 반환합니다.
 
 | 경로 | 필수 키 | 동작 |
 |---|---|---|
@@ -102,7 +102,7 @@ POST 경로의 마지막 부분과 Controller, Service, Mapper, MyBatis SQL ID�
 
 DB마다 인터페이스와 XML을 독립적으로 작성하고 XML namespace에 해당 인터페이스의 전체 경로를 지정합니다. JPA도 jpa.entity와 jpa.repository 아래에서 oracle, postgresql로 구분합니다. PostgreSQL 검증용 Mapper는 테스트에만 포함됩니다.
 
-MyBatis 자동 매핑 시 CamelMapWrapperFactory가 EMP_NO를 empNo로 변환합니다. 조회 결과는 일반 HashMap입니다. JDBC의 값과 타입은 변환하지 않으며 이미 camelCase인 별칭은 유지합니다. 서비스에서 EMP_NO를 추가해도 기존 empNo를 덮어쓰지 않습니다. ExcelUtil.download에는 파일명, 시트명, 순서가 있는 컬럼 목록, 데이터를 전달합니다. null은 엑셀에서만 빈칸으로 표시합니다.
+MyBatis 자동 매핑 시 CamelMapWrapperFactory가 EMP_NO를 empNo로 변환합니다. 조회 결과는 일반 HashMap입니다. JDBC의 값과 타입은 변환하지 않으며 이미 camelCase인 별칭은 유지합니다. 서비스에서 EMP_NO를 추가해도 기존 empNo를 덮어쓰지 않습니다. `ExcelUtil.download(pMap, rList)`는 필수 입력인 pFileName에 .xlsx 확장자를 한 번만 붙이고 pColumns 배열 순서대로 열을 만듭니다. key는 조회 결과 키, label은 헤더, type은 STRING 또는 NUMBER입니다. 앞자리 0을 보존하거나 유효 숫자가 15자리를 넘으면 STRING을 사용하세요. null은 엑셀에서만 빈칸으로 표시합니다.
 
 ## 개발 로그와 오류 응답
 

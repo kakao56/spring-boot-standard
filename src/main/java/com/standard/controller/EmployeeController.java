@@ -25,17 +25,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /** 사원 API의 파라미터는 JSON 본문에서 받는다. */
-@Tag(name = "사원", description = "본문 값은 모두 문자열")
+@Tag(name = "사원", description = "요청은 JSON 객체이며 pColumns는 배열입니다.")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/employee")
 public class EmployeeController {
-  private static final List<ExcelUtil.Column> EMPLOYEE_COLUMNS =
-      List.of(
-          new ExcelUtil.Column("empNo", "사번"),
-          new ExcelUtil.Column("companyCd", "회사 코드"),
-          new ExcelUtil.Column("empNm", "사원명"));
-
   private final EmployeeQueryService query;
   private final EmployeeCommandService command;
 
@@ -43,51 +37,66 @@ public class EmployeeController {
   @PostMapping("/selectEmployeeList")
   @Operation(
       summary = "사원 목록 조회",
-      description = "사원명 일치 검색, pType이 EXCEL이면 전체 다운로드 필수 항목은 pCompanyCd",
+      description = "pCompanyCd 필수. 엑셀 전체 다운로드 시 pFileName, pColumns 필수.",
       requestBody =
           @io.swagger.v3.oas.annotations.parameters.RequestBody(
               content =
                   @Content(
                       mediaType = "application/json",
-                      examples =
-                          @ExampleObject(
-                              value =
-                                  """
+                      examples = {
+                        @ExampleObject(
+                            name = "목록",
+                            value =
+                                """
 {
   "pCompanyCd": "1000",
   "pEmpNm": "",
-  "pPageNo": "1",
-  "pPageSize": "20",
-  "pType": ""
+  "pPageNo": 1,
+  "pPageSize": 20
 }
-"""))))
-  public ResponseEntity<?> selectEmployeeList(@RequestBody Map<String, String> paramMap)
+"""),
+                        @ExampleObject(
+                            name = "엑셀",
+                            value =
+                                """
+{
+  "pCompanyCd": "1000",
+  "pEmpNm": "",
+  "pType": "EXCEL",
+  "pFileName": "사원목록",
+  "pColumns": [
+    {"key": "empNo", "label": "사번", "type": "NUMBER"},
+    {"key": "empNm", "label": "Name", "type": "STRING"},
+    {"key": "companyCd", "label": "회사 코드", "type": "STRING"}
+  ]
+}
+""")
+                      })))
+  public ResponseEntity<?> selectEmployeeList(@RequestBody Map<String, Object> pMap)
       throws IOException {
     List<String> checkList = List.of("pCompanyCd");
-    if (checkNull(paramMap, checkList)) {
+    if (checkNull(pMap, checkList)) {
       return ResponseEntity.badRequest().body(checkList);
     }
 
-    Map<String, Object> queryMap = new HashMap<>();
-    queryMap.put("pCompanyCd", getString(paramMap, "pCompanyCd"));
-    queryMap.put("pEmpNm", getString(paramMap, "pEmpNm"));
-    String type = getString(paramMap, "pType");
-    if (EXCEL.equalsIgnoreCase(type)) {
-      return ExcelUtil.download(
-          "employees.xlsx", "사원", EMPLOYEE_COLUMNS, query.selectEmployeeExcelList(queryMap));
+    pMap.put("pCompanyCd", getString(pMap, "pCompanyCd"));
+    pMap.put("pEmpNm", getString(pMap, "pEmpNm"));
+    if (EXCEL.equalsIgnoreCase(getString(pMap, "pType"))) {
+      List<Map<String, Object>> rList = query.selectEmployeeExcelList(pMap);
+      return ExcelUtil.download(pMap, rList);
     }
 
-    int page = PageUtil.setPaging(paramMap, queryMap);
+    int page = PageUtil.setPaging(pMap);
     Map<String, Object> rMap = new HashMap<>();
     rMap.put("pageNo", page);
-    rMap.put("pageSize", queryMap.get("pPageSize"));
+    rMap.put("pageSize", pMap.get("pPageSize"));
     long totalCount = 0;
     if (page == 1) {
-      totalCount = query.selectEmployeeCount(queryMap);
+      totalCount = query.selectEmployeeCount(pMap);
       rMap.put("totalCount", totalCount);
     }
     List<Map<String, Object>> rList =
-        page > 1 || totalCount > 0 ? query.selectEmployeeList(queryMap) : new ArrayList<>();
+        page > 1 || totalCount > 0 ? query.selectEmployeeList(pMap) : new ArrayList<>();
     rMap.put("list", rList);
     return ResponseEntity.ok(rMap);
   }
@@ -111,12 +120,12 @@ public class EmployeeController {
   "pEmpNo": "1"
 }
 """))))
-  public ResponseEntity<?> selectEmployeeDetail(@RequestBody Map<String, String> paramMap) {
+  public ResponseEntity<?> selectEmployeeDetail(@RequestBody Map<String, Object> pMap) {
     List<String> checkList = List.of("pCompanyCd", "pEmpNo");
-    if (checkNull(paramMap, checkList)) {
+    if (checkNull(pMap, checkList)) {
       return ResponseEntity.badRequest().body(checkList);
     }
-    return ResponseEntity.ok(query.selectEmployeeDetail(paramMap));
+    return ResponseEntity.ok(query.selectEmployeeDetail(pMap));
   }
 
   /** 사원 등록 */
@@ -138,12 +147,12 @@ public class EmployeeController {
   "pEmpNm": "홍길동"
 }
 """))))
-  public ResponseEntity<?> insertEmployee(@RequestBody Map<String, String> paramMap) {
+  public ResponseEntity<?> insertEmployee(@RequestBody Map<String, Object> pMap) {
     List<String> checkList = List.of("pCompanyCd", "pEmpNm");
-    if (checkNull(paramMap, checkList)) {
+    if (checkNull(pMap, checkList)) {
       return ResponseEntity.badRequest().body(checkList);
     }
-    return ResponseEntity.ok(command.insertEmployee(paramMap));
+    return ResponseEntity.ok(command.insertEmployee(pMap));
   }
 
   /** 사원 수정 */
@@ -166,12 +175,12 @@ public class EmployeeController {
   "pEmpNm": "홍길동"
 }
 """))))
-  public ResponseEntity<?> updateEmployee(@RequestBody Map<String, String> paramMap) {
+  public ResponseEntity<?> updateEmployee(@RequestBody Map<String, Object> pMap) {
     List<String> checkList = List.of("pCompanyCd", "pEmpNo", "pEmpNm");
-    if (checkNull(paramMap, checkList)) {
+    if (checkNull(pMap, checkList)) {
       return ResponseEntity.badRequest().body(checkList);
     }
-    return ResponseEntity.ok(command.updateEmployee(paramMap));
+    return ResponseEntity.ok(command.updateEmployee(pMap));
   }
 
   /** 사원 삭제 */
@@ -193,11 +202,11 @@ public class EmployeeController {
   "pEmpNo": "1"
 }
 """))))
-  public ResponseEntity<?> deleteEmployee(@RequestBody Map<String, String> paramMap) {
+  public ResponseEntity<?> deleteEmployee(@RequestBody Map<String, Object> pMap) {
     List<String> checkList = List.of("pCompanyCd", "pEmpNo");
-    if (checkNull(paramMap, checkList)) {
+    if (checkNull(pMap, checkList)) {
       return ResponseEntity.badRequest().body(checkList);
     }
-    return ResponseEntity.ok(command.deleteEmployee(paramMap));
+    return ResponseEntity.ok(command.deleteEmployee(pMap));
   }
 }

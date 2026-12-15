@@ -16,34 +16,34 @@ import org.springframework.stereotype.Service;
 public class EmployeeQueryService {
   private final OracleEmployeeMapper oracleEmployeeMapper;
 
-  public long selectEmployeeCount(Map<String, Object> params) {
+  public long selectEmployeeCount(Map<String, Object> pMap) {
     long totalCount =
-        ((Number) oracleEmployeeMapper.selectEmployeeCount(params).get("totalCount")).longValue();
+        ((Number) oracleEmployeeMapper.selectEmployeeCount(pMap).get("totalCount")).longValue();
     log.info("Total Count = {}", totalCount);
     return totalCount;
   }
 
-  public List<Map<String, Object>> selectEmployeeList(Map<String, Object> params) {
-    var rList = oracleEmployeeMapper.selectEmployeeList(params);
+  public List<Map<String, Object>> selectEmployeeList(Map<String, Object> pMap) {
+    var rList = oracleEmployeeMapper.selectEmployeeList(pMap);
     log.info("Result Count = {}", rList.size());
     return rList;
   }
 
   /** 검색 조건에 맞는 전체 사원을 엑셀용으로 조회한다. */
-  public List<Map<String, Object>> selectEmployeeExcelList(Map<String, Object> params) {
-    var rList = oracleEmployeeMapper.selectEmployeeExcelList(params);
+  public List<Map<String, Object>> selectEmployeeExcelList(Map<String, Object> pMap) {
+    var rList = oracleEmployeeMapper.selectEmployeeExcelList(pMap);
     log.info("Result Count = {}", rList.size());
     return rList;
   }
 
-  public Map<String, Object> selectEmployeeDetail(Map<String, String> paramMap) {
-    Map<String, Object> params =
+  public Map<String, Object> selectEmployeeDetail(Map<String, Object> pMap) {
+    Map<String, Object> queryMap =
         Map.of(
             "pCompanyCd",
-            MapUtil.getString(paramMap, "pCompanyCd"),
+            MapUtil.getString(pMap, "pCompanyCd"),
             "pEmpNo",
-            MapUtil.getLong(paramMap, "pEmpNo"));
-    var rMap = oracleEmployeeMapper.selectEmployeeDetail(params);
+            MapUtil.getLong(pMap, "pEmpNo"));
+    var rMap = oracleEmployeeMapper.selectEmployeeDetail(queryMap);
     log.info("Result Count = {}", rMap == null ? 0 : 1);
     return rMap == null ? new HashMap<>() : rMap;
   }
