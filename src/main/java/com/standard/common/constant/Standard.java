@@ -8,8 +8,6 @@ public interface Standard {
   int MAX_SIZE = 1000;
 
   /** 조회 유형 */
-  String LIST = "LIST";
-
   String EXCEL = "EXCEL";
 
   /** 편집 서비스가 사용할 DB별 트랜잭션 매니저 */

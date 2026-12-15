@@ -1,31 +1,48 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.standard.mybatis.mapper.EmployeeMapper">
-    <!-- 회사 범위는 모든 조회에 적용한다. -->
-    <sql id="condition">
-        WHERE company_cd = #{pCompanyCd}
+
+    <select id="selectEmployeeCount" parameterType="map" resultType="camelMap">
+        SELECT COUNT(*) AS TOTAL_COUNT
+          FROM EMPLOYEE A
+         WHERE A.COMPANY_CD = #{pCompanyCd}
         <if test="pEmpNm != null and pEmpNm != ''">
-            AND emp_nm = #{pEmpNm}
+           AND A.EMP_NM = #{pEmpNm}
         </if>
-    </sql>
-    <select id="selectEmployeeCount" resultType="com.standard.common.util.CamelMap">
-        SELECT COUNT(*) AS total_count FROM employee
-        <include refid="condition"/>
     </select>
-    <sql id="employeeRows">
-        SELECT emp_no, company_cd, emp_nm FROM employee
-        <include refid="condition"/>
-        ORDER BY emp_no
-    </sql>
-    <select id="selectEmployeeList" resultType="com.standard.common.util.CamelMap">
-        <include refid="employeeRows"/>
-        OFFSET #{pOffset} ROWS FETCH NEXT #{pPageSize} ROWS ONLY
+
+    <select id="selectEmployeeList" parameterType="map" resultType="camelMap">
+        SELECT A.EMP_NO
+             , A.COMPANY_CD
+             , A.EMP_NM
+          FROM EMPLOYEE A
+         WHERE A.COMPANY_CD = #{pCompanyCd}
+        <if test="pEmpNm != null and pEmpNm != ''">
+           AND A.EMP_NM = #{pEmpNm}
+        </if>
+        ORDER BY A.EMP_NO
+        OFFSET #{pOffset} ROWS
+         FETCH NEXT #{pPageSize} ROWS ONLY
     </select>
-    <select id="selectEmployeeExcelList" resultType="com.standard.common.util.CamelMap">
-        <include refid="employeeRows"/>
+
+    <select id="selectEmployeeExcelList" parameterType="map" resultType="camelMap">
+        SELECT A.EMP_NO
+             , A.COMPANY_CD
+             , A.EMP_NM
+          FROM EMPLOYEE A
+         WHERE A.COMPANY_CD = #{pCompanyCd}
+        <if test="pEmpNm != null and pEmpNm != ''">
+           AND A.EMP_NM = #{pEmpNm}
+        </if>
+        ORDER BY A.EMP_NO
     </select>
-    <select id="selectEmployeeDetail" resultType="com.standard.common.util.CamelMap">
-        SELECT emp_no, company_cd, emp_nm FROM employee
-        WHERE company_cd = #{pCompanyCd} AND emp_no = #{pEmpNo}
+
+    <select id="selectEmployeeDetail" parameterType="map" resultType="camelMap">
+        SELECT A.EMP_NO
+             , A.COMPANY_CD
+             , A.EMP_NM
+          FROM EMPLOYEE A
+         WHERE A.COMPANY_CD = #{pCompanyCd}
+           AND A.EMP_NO = #{pEmpNo}
     </select>
 </mapper>

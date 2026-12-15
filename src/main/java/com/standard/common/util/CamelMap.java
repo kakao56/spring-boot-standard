@@ -1,10 +1,10 @@
 package com.standard.common.util;
 
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.Locale;
 
 /** 두 DB의 EMP_NO, emp_no를 동일한 empNo로 변환한다. */
-public class CamelMap extends LinkedHashMap<String, Object> {
+public class CamelMap extends HashMap<String, Object> {
   @Override
   public Object put(String key, Object value) {
     if (!key.contains("_") && !key.equals(key.toUpperCase(Locale.ROOT))) {

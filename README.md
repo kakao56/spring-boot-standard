@@ -32,12 +32,12 @@ curl "$base/selectEmployeeList" -H 'Content-Type: application/json' -d '{"pCompa
 | /updateEmployee | pCompanyCd, pEmpNo, pEmpNm | 사원명 변경 |
 | /deleteEmployee | pCompanyCd, pEmpNo | 사원 삭제 |
 
-목록은 첫 페이지에만 totalCount를 반환하며 0건이면 목록 SQL을 생략합니다. 두 번째 페이지부터는 목록만 조회합니다. 조회에 별도 트랜잭션이 없어 동시 편집 시 건수와 목록이 달라질 수 있습니다. pType을 EXCEL로 지정하면 페이징 없이 전체 검색 결과를 XLSX로 받습니다. 0건도 헤더를 반환합니다. 샘플은 전체 목록과 파일을 메모리에 담으므로 대량 처리에는 스트리밍이 필요합니다.
+목록은 첫 페이지에만 totalCount를 반환하며 0건이면 목록 SQL을 생략합니다. 두 번째 페이지부터는 목록만 조회합니다. 조회에 별도 트랜잭션이 없어 동시 편집 시 건수와 목록이 달라질 수 있습니다. pType이 EXCEL인 경우에만 (대소문자 무관) 페이징 없이 전체 검색 결과를 XLSX로 받습니다. 0건도 헤더를 반환합니다. 샘플은 전체 목록과 파일을 메모리에 담으므로 대량 처리에는 스트리밍이 필요합니다.
 
 ## 소스를 읽는 순서
 
 1. controller/EmployeeController에서 Swagger 예시, checkNull, 페이징과 응답을 확인합니다.
-2. mybatis/service/EmployeeQueryService와 resources/mybatis/mapper/EmployeeMapper.xml에서 두 DB가 공유하는 조회 SQL을 확인합니다. 공통 문법은 OFFSET FETCH를 사용합니다.
+2. mybatis/service/EmployeeQueryService와 resources/mybatis/mapper/EmployeeMapper.xml에서 두 DB가 공유하는 조회 SQL을 확인합니다. 각 SQL은 독립적으로 작성하며, 페이징은 OFFSET FETCH를 사용합니다. DBeaver에서 실행할 때는 조건에 맞게 if 태그를 제거하고 바인딩 값을 지정합니다.
 3. jpa/service의 EmployeeCommandService가 트랜잭션 안에서 JPA 편집을 처리합니다. 두 DB를 한 번에 커밋하지 않습니다.
 4. config에서 MapperScan과 JPA Repository 패키지 연결을 확인합니다. common/aop/LoggingAspect가 Controller 시작과 종료를 기록합니다. 로컬에서는 테스트 데이터만 사용하세요. 파라미터와 바인딩된 SQL이 Log4j2 로그에 보입니다.
 
@@ -61,7 +61,7 @@ Java 소스와 테스트에는 google-java-format 1.25.2 기본 스타일을 사
 
 ## 응답 규칙
 
-업무 API의 JSON 본문은 Map 또는 List로 반환합니다. DTO는 백엔드에서 외부 API를 호출할 때만 사용합니다. MyBatis XML의 행 타입은 `com.standard.common.util.CamelMap`으로 통일합니다.
+업무 API의 JSON 본문은 Map 또는 List로 반환합니다. DTO는 백엔드에서 외부 API를 호출할 때만 사용합니다. MyBatis XML의 행 타입은 `com.standard.common.util.CamelMap`의 별칭 `camelMap`으로 통일합니다. 행 순서는 ORDER BY로 지정하고 JSON 객체 키 순서는 보장하지 않습니다.
 
 - 목록은 `List<CamelMap>`이며 페이징 응답 Map의 `list`에 담습니다. 첫 페이지에는 `totalCount`를 포함합니다.
 - 상세는 `CamelMap`이며 결과가 없으면 `{}`를 반환합니다. 목록이 비면 `list`는 `[]`입니다.

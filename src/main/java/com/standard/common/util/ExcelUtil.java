@@ -12,7 +12,7 @@ import org.springframework.http.ResponseEntity;
 public final class ExcelUtil {
   private ExcelUtil() {}
 
-  public static ResponseEntity<byte[]> employees(List<CamelMap> rows) throws IOException {
+  public static ResponseEntity<byte[]> employees(List<CamelMap> rList) throws IOException {
     try (var book = new SXSSFWorkbook(100);
         var output = new ByteArrayOutputStream()) {
       var sheet = book.createSheet("사원");
@@ -23,10 +23,10 @@ public final class ExcelUtil {
         header.createCell(i).setCellValue(titles[i]);
       }
       int index = 1;
-      for (var values : rows) {
+      for (var rMap : rList) {
         var row = sheet.createRow(index++);
         for (int i = 0; i < keys.length; i++) {
-          row.createCell(i).setCellValue(String.valueOf(values.get(keys[i])));
+          row.createCell(i).setCellValue(String.valueOf(rMap.get(keys[i])));
         }
       }
       book.write(output);

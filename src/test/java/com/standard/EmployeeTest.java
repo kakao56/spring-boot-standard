@@ -141,6 +141,46 @@ class EmployeeTest {
   }
 
   @Test
+  void ordinaryTypesKeepRowOrderAndFilters() throws Exception {
+    String first =
+        """
+        {"pCompanyCd":"SORT","pEmpNm":"Z"}
+        """;
+    String second =
+        """
+        {"pCompanyCd":"SORT","pEmpNm":"A"}
+        """;
+    call("insertEmployee", first).andExpect(status().isOk());
+    call("insertEmployee", second).andExpect(status().isOk());
+    call(
+            "selectEmployeeList",
+            """
+            {"pCompanyCd":"SORT","pType":"OTHER"}
+            """)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.totalCount").value(2))
+        .andExpect(jsonPath("$.list[0].empNm").value("Z"))
+        .andExpect(jsonPath("$.list[1].empNm").value("A"));
+    call("selectEmployeeList", second)
+        .andExpect(jsonPath("$.totalCount").value(1))
+        .andExpect(jsonPath("$.list[0].empNm").value("A"));
+    byte[] file =
+        call(
+                "selectEmployeeList",
+                """
+                {"pCompanyCd":"SORT","pEmpNm":"Z","pType":"excel"}
+                """)
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsByteArray();
+    try (var book = new XSSFWorkbook(new ByteArrayInputStream(file))) {
+      assertEquals(2, book.getSheetAt(0).getPhysicalNumberOfRows());
+      assertEquals("Z", book.getSheetAt(0).getRow(1).getCell(2).getStringCellValue());
+    }
+  }
+
+  @Test
   void validationAndDocs() throws Exception {
     for (String body :
         new String[] {

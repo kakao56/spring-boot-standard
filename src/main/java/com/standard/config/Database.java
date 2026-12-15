@@ -1,6 +1,7 @@
 package com.standard.config;
 
 import com.p6spy.engine.spy.P6DataSource;
+import com.standard.common.util.CamelMap;
 import com.zaxxer.hikari.HikariDataSource;
 import java.util.Map;
 import javax.sql.DataSource;
@@ -25,6 +26,7 @@ class Database {
   static SqlSessionFactory session(DataSource source) throws Exception {
     var factory = new SqlSessionFactoryBean();
     factory.setDataSource(source);
+    factory.setTypeAliases(CamelMap.class);
     factory.setMapperLocations(new ClassPathResource("mybatis/mapper/EmployeeMapper.xml"));
     return factory.getObject();
   }

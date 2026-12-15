@@ -1,6 +1,6 @@
 package com.standard.common.aop;
 
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -26,7 +26,7 @@ public class LoggingAspect {
     try {
       for (Object arg : point.getArgs()) {
         if (arg instanceof Map<?, ?> map) {
-          Map<String, String> safe = new LinkedHashMap<>();
+          Map<String, String> safe = new HashMap<>();
           for (String key :
               List.of("pCompanyCd", "pEmpNo", "pEmpNm", "pPageNo", "pPageSize", "pType")) {
             if (map.containsKey(key)) {

@@ -1,7 +1,6 @@
 package com.standard.controller;
 
 import static com.standard.common.constant.Standard.EXCEL;
-import static com.standard.common.constant.Standard.LIST;
 import static com.standard.common.util.MapUtil.checkNull;
 import static com.standard.common.util.MapUtil.getString;
 
@@ -15,8 +14,8 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -54,14 +53,14 @@ public class EmployeeController {
   "pEmpNm": "",
   "pPageNo": "1",
   "pPageSize": "20",
-  "pType": "LIST"
+  "pType": ""
 }
 """))))
   public ResponseEntity<?> selectEmployeeList(@RequestBody Map<String, String> paramMap)
       throws IOException {
-    List<String> checkKeys = List.of("pCompanyCd");
-    if (checkNull(paramMap, checkKeys)) {
-      return ResponseEntity.badRequest().body(checkKeys);
+    List<String> checkList = List.of("pCompanyCd");
+    if (checkNull(paramMap, checkList)) {
+      return ResponseEntity.badRequest().body(checkList);
     }
 
     Map<String, Object> queryMap = new HashMap<>();
@@ -71,22 +70,20 @@ public class EmployeeController {
     if (EXCEL.equalsIgnoreCase(type)) {
       return ExcelUtil.employees(query.selectEmployeeExcelList(queryMap));
     }
-    if (!type.isEmpty() && !LIST.equalsIgnoreCase(type)) {
-      return ResponseEntity.badRequest().body(List.of("pType"));
-    }
 
     int page = PageUtil.setPaging(paramMap, queryMap);
-    Map<String, Object> result = new LinkedHashMap<>();
-    result.put("pageNo", page);
-    result.put("pageSize", queryMap.get("pPageSize"));
-    long total = 0;
+    Map<String, Object> rMap = new HashMap<>();
+    rMap.put("pageNo", page);
+    rMap.put("pageSize", queryMap.get("pPageSize"));
+    long totalCount = 0;
     if (page == 1) {
-      total = query.selectEmployeeCount(queryMap);
-      result.put("totalCount", total);
+      totalCount = query.selectEmployeeCount(queryMap);
+      rMap.put("totalCount", totalCount);
     }
-    List<CamelMap> rows = page > 1 || total > 0 ? query.selectEmployeeList(queryMap) : List.of();
-    result.put("list", rows);
-    return ResponseEntity.ok(result);
+    List<CamelMap> rList =
+        page > 1 || totalCount > 0 ? query.selectEmployeeList(queryMap) : new ArrayList<>();
+    rMap.put("list", rList);
+    return ResponseEntity.ok(rMap);
   }
 
   /** 사원 상세 조회 */
@@ -109,9 +106,9 @@ public class EmployeeController {
 }
 """))))
   public ResponseEntity<?> selectEmployeeDetail(@RequestBody Map<String, String> paramMap) {
-    List<String> checkKeys = List.of("pCompanyCd", "pEmpNo");
-    if (checkNull(paramMap, checkKeys)) {
-      return ResponseEntity.badRequest().body(checkKeys);
+    List<String> checkList = List.of("pCompanyCd", "pEmpNo");
+    if (checkNull(paramMap, checkList)) {
+      return ResponseEntity.badRequest().body(checkList);
     }
     return ResponseEntity.ok(query.selectEmployeeDetail(paramMap));
   }
@@ -136,9 +133,9 @@ public class EmployeeController {
 }
 """))))
   public ResponseEntity<?> insertEmployee(@RequestBody Map<String, String> paramMap) {
-    List<String> checkKeys = List.of("pCompanyCd", "pEmpNm");
-    if (checkNull(paramMap, checkKeys)) {
-      return ResponseEntity.badRequest().body(checkKeys);
+    List<String> checkList = List.of("pCompanyCd", "pEmpNm");
+    if (checkNull(paramMap, checkList)) {
+      return ResponseEntity.badRequest().body(checkList);
     }
     return ResponseEntity.ok(command.insertEmployee(paramMap));
   }
@@ -164,9 +161,9 @@ public class EmployeeController {
 }
 """))))
   public ResponseEntity<?> updateEmployee(@RequestBody Map<String, String> paramMap) {
-    List<String> checkKeys = List.of("pCompanyCd", "pEmpNo", "pEmpNm");
-    if (checkNull(paramMap, checkKeys)) {
-      return ResponseEntity.badRequest().body(checkKeys);
+    List<String> checkList = List.of("pCompanyCd", "pEmpNo", "pEmpNm");
+    if (checkNull(paramMap, checkList)) {
+      return ResponseEntity.badRequest().body(checkList);
     }
     return ResponseEntity.ok(command.updateEmployee(paramMap));
   }
@@ -191,9 +188,9 @@ public class EmployeeController {
 }
 """))))
   public ResponseEntity<?> deleteEmployee(@RequestBody Map<String, String> paramMap) {
-    List<String> checkKeys = List.of("pCompanyCd", "pEmpNo");
-    if (checkNull(paramMap, checkKeys)) {
-      return ResponseEntity.badRequest().body(checkKeys);
+    List<String> checkList = List.of("pCompanyCd", "pEmpNo");
+    if (checkNull(paramMap, checkList)) {
+      return ResponseEntity.badRequest().body(checkList);
     }
     return ResponseEntity.ok(command.deleteEmployee(paramMap));
   }
