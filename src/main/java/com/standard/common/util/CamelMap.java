@@ -1,4 +1,4 @@
-package com.standard.common.map;
+package com.standard.common.util;
 
 import java.util.LinkedHashMap;
 import java.util.Locale;

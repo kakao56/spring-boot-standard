@@ -1,6 +1,6 @@
 package com.standard.service;
 
-import com.standard.common.map.CamelMap;
+import com.standard.common.util.CamelMap;
 import com.standard.mapper.oracle.OracleEmployeeMapper;
 import java.util.List;
 import java.util.Map;
@@ -16,7 +16,7 @@ public class EmployeeQueryService {
   private final OracleEmployeeMapper mapper;
 
   public long count(Map<String, Object> params) {
-    long total = mapper.selectCount(params);
+    long total = ((Number) mapper.selectCount(params).get("totalCount")).longValue();
     log.info("Total Count = {}", total);
     return total;
   }

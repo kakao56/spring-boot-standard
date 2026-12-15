@@ -35,7 +35,10 @@ class EmployeeTest {
   void postgresIsIndependent() throws Exception {
     long id = repository.save(new com.standard.entity.Employee("B", "테스트")).getEmpNo();
     try {
-      assertEquals(1, postgres.selectCount(java.util.Map.of("companyCd", "B")));
+      assertEquals(
+          1,
+          ((Number) postgres.selectCount(java.util.Map.of("companyCd", "B")).get("totalCount"))
+              .longValue());
       call(
               "list",
               """
@@ -66,9 +69,14 @@ class EmployeeTest {
     long id = json.readTree(response).get("empNo").asLong();
     String key = "{\"companyCd\":\"A\",\"empNo\":\"" + id + "\"}";
     call("list", company)
+        .andExpect(jsonPath("$.pageNo").value(1))
+        .andExpect(jsonPath("$.pageSize").value(20))
         .andExpect(jsonPath("$.totalCount").value(1))
         .andExpect(jsonPath("$.list[0].empNm").value("김테스트"));
-    assertEquals(0, postgres.selectCount(java.util.Map.of("companyCd", "A")));
+    assertEquals(
+        0,
+        ((Number) postgres.selectCount(java.util.Map.of("companyCd", "A")).get("totalCount"))
+            .longValue());
     call(
             "list",
             """

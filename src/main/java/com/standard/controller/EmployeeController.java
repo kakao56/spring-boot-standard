@@ -9,8 +9,7 @@ import static com.standard.common.util.MapUtil.getInteger;
 import static com.standard.common.util.MapUtil.getString;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 
-import com.standard.common.dto.PageDto;
-import com.standard.common.map.CamelMap;
+import com.standard.common.util.CamelMap;
 import com.standard.common.util.ExcelUtil;
 import com.standard.service.EmployeeCommandService;
 import com.standard.service.EmployeeQueryService;
@@ -20,6 +19,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -79,8 +79,14 @@ public class EmployeeController {
 
     Long total = page == 1 ? query.count(params) : null;
     List<CamelMap> rows = page > 1 || total > 0 ? query.list(params) : List.of();
-    return ResponseEntity.ok(
-        PageDto.builder().pageNo(page).pageSize(size).totalCount(total).list(rows).build());
+    Map<String, Object> result = new LinkedHashMap<>();
+    result.put("pageNo", page);
+    result.put("pageSize", size);
+    if (total != null) {
+      result.put("totalCount", total);
+    }
+    result.put("list", rows);
+    return ResponseEntity.ok(result);
   }
 
   /** 단건 조회 결과가 없으면 빈 객체를 반환한다. */
@@ -121,7 +127,7 @@ public class EmployeeController {
                                   """
                                   {"companyCd":"1000", "empNm":"홍길동"}
                                   """))))
-  public ResponseEntity<?> insert(@RequestBody Map<String, String> paramMap) {
+  public ResponseEntity<Map<String, Long>> insert(@RequestBody Map<String, String> paramMap) {
     require(paramMap, List.of("companyCd", "empNm"));
     return edit("insert", paramMap, 0);
   }
@@ -142,7 +148,7 @@ public class EmployeeController {
                                   """
                                   {"companyCd":"1000", "empNo":"1", "empNm":"홍길동"}
                                   """))))
-  public ResponseEntity<?> update(@RequestBody Map<String, String> paramMap) {
+  public ResponseEntity<Map<String, Long>> update(@RequestBody Map<String, String> paramMap) {
     require(paramMap, List.of("companyCd", "empNo", "empNm"));
     return edit("update", paramMap, id(paramMap));
   }
@@ -163,12 +169,12 @@ public class EmployeeController {
                                   """
                                   {"companyCd":"1000", "empNo":"1"}
                                   """))))
-  public ResponseEntity<?> delete(@RequestBody Map<String, String> paramMap) {
+  public ResponseEntity<Map<String, Long>> delete(@RequestBody Map<String, String> paramMap) {
     require(paramMap, List.of("companyCd", "empNo"));
     return edit("delete", paramMap, id(paramMap));
   }
 
-  private ResponseEntity<?> edit(String action, Map<String, String> map, long id) {
+  private ResponseEntity<Map<String, Long>> edit(String action, Map<String, String> map, long id) {
     String company = getString(map, "companyCd");
     String name = getString(map, "empNm");
     if (company.length() > 30 || name.length() > 100) {

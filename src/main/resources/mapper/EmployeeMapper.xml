@@ -8,11 +8,11 @@
             AND emp_nm = #{empNm}
         </if>
     </sql>
-    <select id="selectCount" resultType="long">
-        SELECT COUNT(*) FROM employee
+    <select id="selectCount" resultType="com.standard.common.util.CamelMap">
+        SELECT COUNT(*) AS total_count FROM employee
         <include refid="condition"/>
     </select>
-    <select id="selectList" resultType="com.standard.common.map.CamelMap">
+    <select id="selectList" resultType="com.standard.common.util.CamelMap">
         SELECT emp_no, company_cd, emp_nm FROM employee
         <include refid="condition"/>
         ORDER BY emp_no
@@ -21,7 +21,7 @@
             OFFSET #{offset} ROWS FETCH NEXT #{pageSize} ROWS ONLY
         </if>
     </select>
-    <select id="selectDetail" resultType="com.standard.common.map.CamelMap">
+    <select id="selectDetail" resultType="com.standard.common.util.CamelMap">
         SELECT emp_no, company_cd, emp_nm FROM employee
         WHERE company_cd = #{companyCd} AND emp_no = #{empNo}
     </select>

@@ -58,3 +58,11 @@ real에서는 테이블 구조만 검증하고 SQL 전문 출력은 끄며 요�
 ## 코드 스타일
 
 Java 소스와 테스트에는 google-java-format 1.25.2 기본 스타일을 사용합니다. 들여쓰기는 공백 두 칸이며 와일드카드 import를 사용하지 않습니다.
+
+## 응답 규칙
+
+업무 API의 JSON 본문은 Map 또는 List로 반환합니다. DTO는 백엔드에서 외부 API를 호출할 때만 사용합니다. MyBatis XML의 행 타입은 `com.standard.common.util.CamelMap`으로 통일합니다.
+
+- 목록은 `List<CamelMap>`이며 페이징 응답 Map의 `list`에 담습니다. 첫 페이지에는 `totalCount`를 포함합니다.
+- 상세는 `CamelMap`이며 결과가 없으면 `{}`를 반환합니다. 목록이 비면 `list`는 `[]`입니다.
+- COUNT 결과의 `total_count`는 `totalCount`로 변환합니다. 편집 응답은 사번을 담은 Map입니다.
