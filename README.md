@@ -86,6 +86,11 @@ POST 경로의 마지막 부분과 Controller, Service, Mapper, MyBatis SQL ID�
 
 키 클래스는 Serializable을 구현하고 값 기반 equals와 hashCode를 제공합니다. 저장 후 키는 변경하지 않습니다. Repository의 두 번째 타입은 해당 키 클래스입니다. 직접 할당한 ID는 Spring Data의 save가 merge를 호출할 수 있어 등록 전용 예제는 persist를 사용합니다.
 
+직접 할당하는 키는 엔티티 클래스에 `@Builder`를 선언하고 `.id(new 키클래스(...))`로 전달합니다. ID 클래스에는 키 컬럼만 둡니다.
+
+- 단일키 예제 [Company](src/test/java/com/standard/jpa/entity/oracle/Company.java) · [CompanyId](src/test/java/com/standard/jpa/entity/oracle/CompanyId.java)
+- 복합키 예제 [Department](src/test/java/com/standard/jpa/entity/oracle/Department.java) · [DepartmentId](src/test/java/com/standard/jpa/entity/oracle/DepartmentId.java)
+
 [단일키와 복합키 저장 및 재조회 예제](src/test/java/com/standard/jpa/entity/oracle/EmbeddedIdTest.java)는 테스트 전용입니다. 배포용 JAR과 실제 DB 스키마에는 포함되지 않습니다.
 
 ## 업무 추가 기준
