@@ -244,6 +244,14 @@ class EmployeeTest {
       call("selectEmployeeList", body).andExpect(status().isBadRequest());
     }
     mvc.perform(get("/v3/api-docs"))
+        .andExpect(
+            jsonPath(
+                    "$.paths['/api/employee/selectEmployeeList'].post.requestBody.content['application/json'].example.pPageNo")
+                .value(1))
+        .andExpect(
+            content()
+                .string(
+                    org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("pColumns"))))
         .andExpect(status().isOk())
         .andExpect(
             jsonPath("$.paths['/api/employee/selectEmployeeList'].post.operationId")
