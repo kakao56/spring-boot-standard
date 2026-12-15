@@ -1,0 +1,56 @@
+# spring-boot-standard
+
+Java 21 · Spring Boot 3.5 · Gradle. 사원 API 한 세트로 MyBatis XML 조회와 JPA 편집을 실습합니다. 화면과 인증은 포함하지 않습니다.
+
+## 시작하기
+
+JDK 21에서 아래 명령을 실행합니다. Windows에서는 gradlew.bat을 사용합니다.
+
+```sh
+./gradlew clean build
+java -jar build/libs/spring-boot-standard.jar
+```
+
+[Swagger UI](http://127.0.0.1:8080/swagger-ui/index.html)에서 db에 oracle 또는 postgres를 입력합니다. 기본 local 프로필은 별도 H2 메모리 DB 두 개를 사용합니다. 시작할 때 비어 있고 종료하면 사라집니다. 두 경로의 데이터는 서로 독립적입니다.
+
+## 첫 요청
+
+```sh
+base=http://127.0.0.1:8080/api/oracle/employee
+curl "$base/insert" -H 'Content-Type: application/json' -d '{"companyCd":"1000","empNm":"홍길동"}'
+curl "$base/list" -H 'Content-Type: application/json' -d '{"companyCd":"1000","pageNo":"1","pageSize":"20"}'
+curl "$base/list" -H 'Content-Type: application/json' -d '{"companyCd":"1000","type":"EXCEL"}' -o employees.xlsx
+```
+
+모든 업무 API는 POST /api/{db}/employee 아래에 있습니다. 요청은 문자열 키와 값으로 구성된 JSON 객체입니다. 필수값 누락, null, 공백은 HTTP 400입니다.
+
+| 경로 | 필수 키 | 동작 |
+|---|---|---|
+| /insert | companyCd, empNm | 자동 발급된 empNo 반환 |
+| /list | companyCd | empNm 정확히 일치 검색, pageNo 기본 1, pageSize 기본 20 및 최대 1000 |
+| /detail | companyCd, empNo | 없으면 빈 객체 |
+| /update | companyCd, empNo, empNm | 사원명 변경 |
+| /delete | companyCd, empNo | 사원 삭제 |
+
+목록은 첫 페이지에만 totalCount를 반환하며 0건이면 목록 SQL을 생략합니다. 두 번째 페이지부터는 목록만 조회합니다. 조회에 별도 트랜잭션이 없어 동시 편집 시 건수와 목록이 달라질 수 있습니다. type을 EXCEL로 지정하면 페이징 없이 전체 검색 결과를 XLSX로 받습니다. 0건도 헤더를 반환합니다. 샘플은 전체 목록과 파일을 메모리에 담으므로 대량 처리에는 스트리밍이 필요합니다.
+
+## 소스를 읽는 순서
+
+1. controller/EmployeeController에서 Swagger 예시, checkNull, 페이징과 응답을 확인합니다.
+2. service/EmployeeQueryService와 resources/mapper/EmployeeMapper.xml에서 두 DB가 공유하는 조회 SQL을 확인합니다. 공통 문법은 OFFSET FETCH를 사용합니다.
+3. service의 DB별 CommandService가 트랜잭션을 시작하고 EmployeeCommand가 JPA 편집 규칙을 실행합니다. 두 DB를 한 번에 커밋하지 않습니다.
+4. config에서 MapperScan과 JPA Repository 패키지 연결을 확인합니다. common/aop/LoggingAspect가 Controller 시작과 종료를 기록합니다. 로컬에서는 테스트 데이터만 사용하세요. 파라미터와 바인딩된 SQL이 Log4j2 로그에 보입니다.
+
+## 실제 DB 연결
+
+빈 전용 스키마에 sql/oracle.sql과 sql/postgres.sql을 각각 적용합니다. JDBC URL과 계정은 환경변수 ORACLE_URL, ORACLE_USER, ORACLE_PASSWORD, POSTGRES_URL, POSTGRES_USER, POSTGRES_PASSWORD로 설정합니다. 두 DB 모두 필요합니다.
+
+```sh
+java -jar build/libs/spring-boot-standard.jar --spring.profiles.active=real
+```
+
+real에서는 테이블 구조만 검증하고 SQL 전문 출력은 끄며 요청값은 가립니다. 인증과 회사별 접근 제어가 없으므로 로컬 전용으로 사용하세요. companyCd는 검색 조건입니다. 실제 권한 검증은 별도로 필요합니다.
+
+## 검증
+
+./gradlew test로 두 H2 호환 모드에서 등록, 목록, DB 분리, 수정, 상세, 엑셀 내용, 삭제, 입력 오류와 OpenAPI 문서 생성을 검사합니다. 실제 Oracle 및 PostgreSQL에서의 호환성은 별도로 검증해야 합니다.

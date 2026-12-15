@@ -1,0 +1,48 @@
+package com.standard.config;
+
+import javax.sql.DataSource;
+import jakarta.persistence.EntityManagerFactory;
+import org.apache.ibatis.session.SqlSessionFactory;
+import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.beans.factory.annotation.*;
+import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.context.annotation.*;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.orm.jpa.*;
+import com.standard.common.constant.Standard;
+
+/** Oracle 전용 Mapper와 Repository 연결 */
+@Configuration
+@MapperScan(basePackages="com.standard.mapper.oracle", sqlSessionFactoryRef="oracleSession")
+@EnableJpaRepositories(basePackages="com.standard.repository.oracle",
+    entityManagerFactoryRef="oracleEntities", transactionManagerRef=Standard.ORACLE_TX)
+public class OracleConfig {
+    @Bean
+    @ConfigurationProperties("db.oracle")
+    DataSourceProperties oracleProperties() {
+        return new DataSourceProperties();
+    }
+
+    @Bean
+    DataSource oracleSource(@Value("${app.sql-log:false}") boolean trace,
+            @Value("${app.ddl:validate}") String ddl) {
+        return Database.source(oracleProperties(), trace, ddl);
+    }
+
+    @Bean
+    SqlSessionFactory oracleSession(@Qualifier("oracleSource") DataSource source) throws Exception {
+        return Database.session(source);
+    }
+
+    @Bean
+    LocalContainerEntityManagerFactoryBean oracleEntities(
+            @Qualifier("oracleSource") DataSource source, @Value("${app.ddl:validate}") String ddl) {
+        return Database.entities(source, "oracle", ddl);
+    }
+
+    @Bean
+    JpaTransactionManager oracleTx(@Qualifier("oracleEntities") EntityManagerFactory factory) {
+        return new JpaTransactionManager(factory);
+    }
+}

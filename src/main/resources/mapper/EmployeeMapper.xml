@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.standard.mapper.EmployeeMapper">
+    <!-- 회사 범위는 모든 조회에 적용한다. -->
+    <sql id="condition">
+        WHERE company_cd = #{companyCd}
+        <if test="empNm != null and empNm != ''">
+            AND emp_nm = #{empNm}
+        </if>
+    </sql>
+    <select id="selectCount" resultType="long">
+        SELECT COUNT(*) FROM employee
+        <include refid="condition"/>
+    </select>
+    <select id="selectList" resultType="com.standard.common.map.CamelMap">
+        SELECT emp_no, company_cd, emp_nm FROM employee
+        <include refid="condition"/>
+        ORDER BY emp_no
+        <!-- 엑셀에서는 페이징을 생략한다. -->
+        <if test="offset != null">
+            OFFSET #{offset} ROWS FETCH NEXT #{pageSize} ROWS ONLY
+        </if>
+    </select>
+    <select id="selectDetail" resultType="com.standard.common.map.CamelMap">
+        SELECT emp_no, company_cd, emp_nm FROM employee
+        WHERE company_cd = #{companyCd} AND emp_no = #{empNo}
+    </select>
+</mapper>
