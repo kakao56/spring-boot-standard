@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.standard.mapper.EmployeeMapper">
+<mapper namespace="com.standard.mybatis.mapper.EmployeeMapper">
     <!-- 회사 범위는 모든 조회에 적용한다. -->
     <sql id="condition">
         WHERE company_cd = #{pCompanyCd}

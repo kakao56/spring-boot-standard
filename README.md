@@ -37,8 +37,8 @@ curl "$base/selectEmployeeList" -H 'Content-Type: application/json' -d '{"pCompa
 ## 소스를 읽는 순서
 
 1. controller/EmployeeController에서 Swagger 예시, checkNull, 페이징과 응답을 확인합니다.
-2. service/EmployeeQueryService와 resources/mapper/EmployeeMapper.xml에서 두 DB가 공유하는 조회 SQL을 확인합니다. 공통 문법은 OFFSET FETCH를 사용합니다.
-3. service의 EmployeeCommandService가 트랜잭션 안에서 JPA 편집을 처리합니다. 두 DB를 한 번에 커밋하지 않습니다.
+2. mybatis/service/EmployeeQueryService와 resources/mybatis/mapper/EmployeeMapper.xml에서 두 DB가 공유하는 조회 SQL을 확인합니다. 공통 문법은 OFFSET FETCH를 사용합니다.
+3. jpa/service의 EmployeeCommandService가 트랜잭션 안에서 JPA 편집을 처리합니다. 두 DB를 한 번에 커밋하지 않습니다.
 4. config에서 MapperScan과 JPA Repository 패키지 연결을 확인합니다. common/aop/LoggingAspect가 Controller 시작과 종료를 기록합니다. 로컬에서는 테스트 데이터만 사용하세요. 파라미터와 바인딩된 SQL이 Log4j2 로그에 보입니다.
 
 ## 실제 DB 연결
@@ -71,3 +71,19 @@ Java 소스와 테스트에는 google-java-format 1.25.2 기본 스타일을 사
 ## 조회 이름 규칙
 
 POST 경로의 마지막 부분과 Controller, Service, Mapper, MyBatis SQL ID에 같은 이름을 씁니다. 목록은 `selectEmployeeList`, 상세는 `selectEmployeeDetail`입니다. 목록 요청에서 첫 페이지 건수는 `selectEmployeeCount`, `pType=EXCEL` 다운로드는 `selectEmployeeExcelList`를 내부 호출합니다.
+
+## 패키지와 기본키 기준
+
+- `com.standard.jpa` 아래에 편집 서비스, 엔티티, DB별 Repository를 둡니다.
+- `com.standard.mybatis` 아래에 조회 서비스와 DB별 Mapper를 둡니다. SQL은 `src/main/resources/mybatis/mapper`에 둡니다.
+- Controller, 공통 유틸리티, 데이터 소스 설정은 두 기술이 공유합니다.
+
+| 키 생성 시점 | 엔티티 매핑 | 등록 방법 |
+| --- | --- | --- |
+| INSERT 시 DB 자동 채번 | `@Id`와 `@GeneratedValue(IDENTITY)` | 사원처럼 빌더에서 키를 생략하고 저장한 객체에서 읽습니다. |
+| 등록 전 직접 할당한 단일키 또는 복합키 | `@EmbeddedId` | 키 컬럼만 가진 `@Embeddable` 클래스의 생성자에 값을 전달합니다. |
+| 별도 시퀀스로 미리 발급한 키 | `@EmbeddedId` | 먼저 발급한 값을 키 생성자에 넣습니다. 기존 IDENTITY 컬럼에 시퀀스를 추가하지 않습니다. |
+
+키 클래스는 Serializable을 구현하고 값 기반 equals와 hashCode를 제공합니다. 저장 후 키는 변경하지 않습니다. Repository의 두 번째 타입은 해당 키 클래스입니다. 직접 할당한 ID는 Spring Data의 save가 merge를 호출할 수 있어 등록 전용 예제는 persist를 사용합니다.
+
+[단일키와 복합키 저장 및 재조회 예제](src/test/java/com/standard/jpa/entity/EmbeddedIdTest.java)는 테스트 전용입니다. 배포용 JAR과 실제 DB 스키마에는 포함되지 않습니다.

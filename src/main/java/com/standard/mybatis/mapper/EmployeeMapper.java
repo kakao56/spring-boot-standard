@@ -1,4 +1,4 @@
-package com.standard.mapper;
+package com.standard.mybatis.mapper;
 
 import com.standard.common.util.CamelMap;
 import java.util.List;

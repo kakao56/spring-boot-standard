@@ -1,12 +1,12 @@
-package com.standard.service;
+package com.standard.jpa.service;
 
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 import com.standard.common.constant.Standard;
 import com.standard.common.util.MapUtil;
-import com.standard.entity.Employee;
-import com.standard.repository.oracle.OracleEmployeeRepository;
+import com.standard.jpa.entity.Employee;
+import com.standard.jpa.repository.oracle.OracleEmployeeRepository;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,7 +23,10 @@ public class EmployeeCommandService {
   /** 사원을 등록하고 생성된 사번을 반환한다. */
   public Map<String, Long> insertEmployee(Map<String, String> paramMap) {
     Employee employee =
-        new Employee(field(paramMap, "pCompanyCd", 30), field(paramMap, "pEmpNm", 100));
+        Employee.builder()
+            .companyCd(field(paramMap, "pCompanyCd", 30))
+            .empNm(field(paramMap, "pEmpNm", 100))
+            .build();
     return Map.of("empNo", repository.save(employee).getEmpNo());
   }
 

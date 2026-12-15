@@ -25,7 +25,7 @@ class Database {
   static SqlSessionFactory session(DataSource source) throws Exception {
     var factory = new SqlSessionFactoryBean();
     factory.setDataSource(source);
-    factory.setMapperLocations(new ClassPathResource("mapper/EmployeeMapper.xml"));
+    factory.setMapperLocations(new ClassPathResource("mybatis/mapper/EmployeeMapper.xml"));
     return factory.getObject();
   }
 
@@ -34,7 +34,7 @@ class Database {
     var factory = new LocalContainerEntityManagerFactoryBean();
     factory.setPersistenceUnitName(unit);
     factory.setDataSource(source);
-    factory.setPackagesToScan("com.standard.entity");
+    factory.setPackagesToScan("com.standard.jpa.entity");
     factory.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
     factory.setJpaPropertyMap(Map.of("hibernate.hbm2ddl.auto", ddl));
     return factory;

@@ -1,6 +1,6 @@
-package com.standard.repository.postgres;
+package com.standard.jpa.repository.postgres;
 
-import com.standard.entity.Employee;
+import com.standard.jpa.entity.Employee;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /** Postgres 사원 편집 */

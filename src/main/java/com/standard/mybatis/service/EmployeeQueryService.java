@@ -1,8 +1,8 @@
-package com.standard.service;
+package com.standard.mybatis.service;
 
 import com.standard.common.util.CamelMap;
 import com.standard.common.util.MapUtil;
-import com.standard.mapper.oracle.OracleEmployeeMapper;
+import com.standard.mybatis.mapper.oracle.OracleEmployeeMapper;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;

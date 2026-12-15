@@ -17,9 +17,11 @@ import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 
 /** Oracle 전용 Mapper와 Repository 연결 */
 @Configuration
-@MapperScan(basePackages = "com.standard.mapper.oracle", sqlSessionFactoryRef = "oracleSession")
+@MapperScan(
+    basePackages = "com.standard.mybatis.mapper.oracle",
+    sqlSessionFactoryRef = "oracleSession")
 @EnableJpaRepositories(
-    basePackages = "com.standard.repository.oracle",
+    basePackages = "com.standard.jpa.repository.oracle",
     entityManagerFactoryRef = "oracleEntities",
     transactionManagerRef = Standard.ORACLE_TX)
 public class OracleConfig {

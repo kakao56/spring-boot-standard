@@ -1,4 +1,4 @@
-package com.standard.entity;
+package com.standard.jpa.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -27,7 +28,9 @@ public class Employee {
   @Column(name = "emp_nm", nullable = false, length = 100)
   private String empNm;
 
-  public Employee(String companyCd, String empNm) {
+  /** 자동 채번 키는 빌더에서 입력받지 않는다. */
+  @Builder
+  private Employee(String companyCd, String empNm) {
     this.companyCd = companyCd;
     this.empNm = empNm;
   }

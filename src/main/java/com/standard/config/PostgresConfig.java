@@ -17,9 +17,11 @@ import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 
 /** Postgres 전용 Mapper와 Repository 연결 */
 @Configuration
-@MapperScan(basePackages = "com.standard.mapper.postgres", sqlSessionFactoryRef = "postgresSession")
+@MapperScan(
+    basePackages = "com.standard.mybatis.mapper.postgres",
+    sqlSessionFactoryRef = "postgresSession")
 @EnableJpaRepositories(
-    basePackages = "com.standard.repository.postgres",
+    basePackages = "com.standard.jpa.repository.postgres",
     entityManagerFactoryRef = "postgresEntities",
     transactionManagerRef = Standard.POSTGRES_TX)
 public class PostgresConfig {

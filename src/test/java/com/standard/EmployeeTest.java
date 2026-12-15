@@ -28,12 +28,15 @@ class EmployeeTest {
     return mvc.perform(post("/api/employee/" + path).contentType("application/json").content(body));
   }
 
-  @Autowired com.standard.mapper.postgres.PostgresEmployeeMapper postgres;
-  @Autowired com.standard.repository.postgres.PostgresEmployeeRepository repository;
+  @Autowired com.standard.mybatis.mapper.postgres.PostgresEmployeeMapper postgres;
+  @Autowired com.standard.jpa.repository.postgres.PostgresEmployeeRepository repository;
 
   @Test
   void postgresIsIndependent() throws Exception {
-    long id = repository.save(new com.standard.entity.Employee("B", "테스트")).getEmpNo();
+    long id =
+        repository
+            .save(com.standard.jpa.entity.Employee.builder().companyCd("B").empNm("테스트").build())
+            .getEmpNo();
     try {
       assertEquals(
           1,
@@ -70,6 +73,7 @@ class EmployeeTest {
             .getResponse()
             .getContentAsByteArray();
     long id = json.readTree(response).get("empNo").asLong();
+    org.junit.jupiter.api.Assertions.assertTrue(id > 0);
     String key = "{\"pCompanyCd\":\"A\",\"pEmpNo\":\"" + id + "\"}";
     call("selectEmployeeList", company)
         .andExpect(jsonPath("$.pageNo").value(1))
