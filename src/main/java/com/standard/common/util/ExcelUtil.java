@@ -9,9 +9,7 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import org.apache.poi.ss.SpreadsheetVersion;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -34,9 +32,6 @@ public final class ExcelUtil {
       Map<String, Object> pMap, List<Map<String, Object>> rList) throws IOException {
     String filename = filename(pMap);
     List<Map<String, Object>> columns = columns(pMap, rList);
-    if (rList.size() >= SpreadsheetVersion.EXCEL2007.getMaxRows()) {
-      throw invalid("엑셀 한 시트의 최대 행 수를 초과했습니다.");
-    }
     try (var book = new SXSSFWorkbook(Standard.EXCEL_WINDOW);
         var output = new ByteArrayOutputStream()) {
       var sheet = book.createSheet("Sheet1");
@@ -62,7 +57,7 @@ public final class ExcelUtil {
           var column = columns.get(i);
           String key = (String) column.get("key");
           Object value = rMap.get(key);
-          boolean numeric = "NUMBER".equals(column.get("type"));
+          boolean numeric = Boolean.TRUE.equals(column.get("numeric"));
           Cell cell = row.createCell(i);
           cell.setCellStyle(numeric ? number : text);
           if (value == null || value.toString().isEmpty()) {
@@ -109,9 +104,7 @@ public final class ExcelUtil {
   /** 요청 키는 조회된 Map에서만 사용하며 SQL에는 조합하지 않는다. */
   private static List<Map<String, Object>> columns(
       Map<String, Object> pMap, List<Map<String, Object>> rList) {
-    if (!(pMap.get("pColumns") instanceof List<?> items)
-        || items.isEmpty()
-        || items.size() > SpreadsheetVersion.EXCEL2007.getMaxColumns()) {
+    if (!(pMap.get("pColumns") instanceof List<?> items) || items.isEmpty()) {
       throw invalid("pColumns 배열 확인 필요");
     }
     List<Map<String, Object>> columns = new ArrayList<>();
@@ -121,22 +114,18 @@ public final class ExcelUtil {
       }
       String key = required(column, "key");
       String label = required(column, "label");
-      String type = required(column, "type").toUpperCase(Locale.ROOT);
-      if (!type.equals("STRING") && !type.equals("NUMBER")) {
-        throw invalid("type은 STRING 또는 NUMBER만 가능합니다.");
-      }
+      boolean numeric =
+          column.get("type") instanceof String type && "NUMBER".equalsIgnoreCase(type.strip());
       if (!rList.isEmpty() && !rList.get(0).containsKey(key)) {
         throw invalid("조회 결과에 없는 컬럼입니다.");
       }
-      columns.add(Map.of("key", key, "label", label, "type", type));
+      columns.add(Map.of("key", key, "label", label, "numeric", numeric));
     }
     return columns;
   }
 
   private static String required(Map<?, ?> map, String key) {
-    if (!(map.get(key) instanceof String value)
-        || value.isBlank()
-        || value.length() > SpreadsheetVersion.EXCEL2007.getMaxTextLength()) {
+    if (!(map.get(key) instanceof String value) || value.isBlank()) {
       throw invalid(key + " 문자열 확인 필요");
     }
     return value.strip();

@@ -28,16 +28,41 @@ class CommonTest {
     data.put("memo", null);
     var result =
         ExcelUtil.download(
-            java.util.Map.of(
+            Map.of(
                 "pFileName",
                 "비고.xlsx",
                 "pColumns",
-                List.of(java.util.Map.of("key", "memo", "label", "설명", "type", "STRING"))),
+                List.of(Map.of("key", "memo", "label", "설명", "type", "STRING"))),
             List.of(data));
     try (var book = new XSSFWorkbook(new ByteArrayInputStream(result.getBody()))) {
       var sheet = book.getSheetAt(0);
       assertEquals("설명", sheet.getRow(0).getCell(0).getStringCellValue());
-      assertEquals("", sheet.getRow(1).getCell(0).getStringCellValue());
+      assertEquals(
+          org.apache.poi.ss.usermodel.CellType.BLANK, sheet.getRow(1).getCell(0).getCellType());
+    }
+  }
+
+  @Test
+  void onlyNumberCreatesNumericCells() throws Exception {
+    var missing = Map.of("key", "code", "label", "코드");
+    var nullable = new HashMap<String, Object>(missing);
+    nullable.put("type", null);
+    var columns =
+        List.of(
+            missing,
+            nullable,
+            Map.of("key", "code", "label", "기타", "type", "OTHER"),
+            Map.of("key", "code", "label", "숫자", "type", "number"));
+    var result =
+        ExcelUtil.download(
+            Map.of("pFileName", "코드", "pColumns", columns), List.of(Map.of("code", "0010")));
+    try (var book = new XSSFWorkbook(new ByteArrayInputStream(result.getBody()))) {
+      assertEquals(1, book.getNumberOfSheets());
+      var row = book.getSheetAt(0).getRow(1);
+      for (int i = 0; i < 3; i++) {
+        assertEquals("0010", row.getCell(i).getStringCellValue());
+      }
+      assertEquals(10.0, row.getCell(3).getNumericCellValue());
     }
   }
 }
