@@ -1,7 +1,6 @@
 package com.standard.config;
 
 import com.p6spy.engine.spy.P6DataSource;
-import com.standard.common.util.CamelMap;
 import com.zaxxer.hikari.HikariDataSource;
 import java.util.Map;
 import javax.sql.DataSource;
@@ -29,7 +28,6 @@ class Database {
     configuration.setObjectWrapperFactory(new CamelMapWrapperFactory());
     configuration.setCallSettersOnNulls(true);
     factory.setConfiguration(configuration);
-    factory.setTypeAliases(CamelMap.class);
     var resources =
         new PathMatchingResourcePatternResolver()
             .getResources("classpath*:mybatis/mapper/" + directory + "/**/*.xml");

@@ -4,7 +4,6 @@ import static com.standard.common.constant.Standard.EXCEL;
 import static com.standard.common.util.MapUtil.checkNull;
 import static com.standard.common.util.MapUtil.getString;
 
-import com.standard.common.util.CamelMap;
 import com.standard.common.util.ExcelUtil;
 import com.standard.common.util.PageUtil;
 import com.standard.jpa.service.EmployeeCommandService;
@@ -87,7 +86,7 @@ public class EmployeeController {
       totalCount = query.selectEmployeeCount(queryMap);
       rMap.put("totalCount", totalCount);
     }
-    List<CamelMap> rList =
+    List<Map<String, Object>> rList =
         page > 1 || totalCount > 0 ? query.selectEmployeeList(queryMap) : new ArrayList<>();
     rMap.put("list", rList);
     return ResponseEntity.ok(rMap);

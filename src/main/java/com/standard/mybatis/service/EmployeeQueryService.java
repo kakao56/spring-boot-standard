@@ -1,8 +1,8 @@
 package com.standard.mybatis.service;
 
-import com.standard.common.util.CamelMap;
 import com.standard.common.util.MapUtil;
 import com.standard.mybatis.mapper.oracle.OracleEmployeeMapper;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -23,20 +23,20 @@ public class EmployeeQueryService {
     return totalCount;
   }
 
-  public List<CamelMap> selectEmployeeList(Map<String, Object> params) {
+  public List<Map<String, Object>> selectEmployeeList(Map<String, Object> params) {
     var rList = oracleEmployeeMapper.selectEmployeeList(params);
     log.info("Result Count = {}", rList.size());
     return rList;
   }
 
   /** 검색 조건에 맞는 전체 사원을 엑셀용으로 조회한다. */
-  public List<CamelMap> selectEmployeeExcelList(Map<String, Object> params) {
+  public List<Map<String, Object>> selectEmployeeExcelList(Map<String, Object> params) {
     var rList = oracleEmployeeMapper.selectEmployeeExcelList(params);
     log.info("Result Count = {}", rList.size());
     return rList;
   }
 
-  public CamelMap selectEmployeeDetail(Map<String, String> paramMap) {
+  public Map<String, Object> selectEmployeeDetail(Map<String, String> paramMap) {
     Map<String, Object> params =
         Map.of(
             "pCompanyCd",
@@ -45,6 +45,6 @@ public class EmployeeQueryService {
             MapUtil.getLong(paramMap, "pEmpNo"));
     var rMap = oracleEmployeeMapper.selectEmployeeDetail(params);
     log.info("Result Count = {}", rMap == null ? 0 : 1);
-    return rMap == null ? new CamelMap() : rMap;
+    return rMap == null ? new HashMap<>() : rMap;
   }
 }

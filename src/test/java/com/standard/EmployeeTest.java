@@ -54,6 +54,20 @@ class EmployeeTest {
   @Autowired com.standard.mybatis.service.EmployeeQueryService query;
 
   @Test
+  void mappedValuesPreserveTypesAndInputKeys() {
+    var params = new java.util.HashMap<String, Object>();
+    params.put("RAW_KEY", "  Ab_C  ");
+    var rMap = postgreSqlProbeMapper.selectMapProbe(params);
+    assertEquals(java.util.HashMap.class, rMap.getClass());
+    assertEquals("  Ab_C  ", rMap.get("textValue"));
+    assertEquals(42, rMap.get("itemCount"));
+    assertEquals(true, rMap.containsKey("emptyValue"));
+    assertEquals(null, rMap.get("emptyValue"));
+    assertEquals("alias", rMap.get("alreadyCamel"));
+    assertEquals(java.util.Map.of("RAW_KEY", "  Ab_C  "), params);
+  }
+
+  @Test
   void onlyJdbcColumnsAreConverted() throws Exception {
     var request = java.util.Map.of("pCompanyCd", "CAMEL", "pEmpNm", "test");
     var response =
@@ -66,7 +80,10 @@ class EmployeeTest {
     var rMap = query.selectEmployeeDetail(java.util.Map.of("pCompanyCd", "CAMEL", "pEmpNo", id));
     assertEquals(id, rMap.get("empNo").toString());
     assertEquals(false, rMap.containsKey("EMP_NO"));
+    assertEquals(java.util.HashMap.class, rMap.getClass());
     rMap.put("EMP_NO", "service");
+    rMap.put("emp_no", "another");
+    assertEquals("another", rMap.remove("emp_no"));
     rMap.putAll(java.util.Map.of("my_KEY", 42));
     rMap.put("NULL_VALUE", null);
     assertEquals(id, rMap.get("empNo").toString());

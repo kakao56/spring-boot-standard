@@ -61,10 +61,10 @@ Java 소스와 테스트에는 google-java-format 1.25.2 기본 스타일을 사
 
 ## 응답 규칙
 
-업무 API의 JSON 본문은 Map 또는 List로 반환합니다. DTO는 백엔드에서 외부 API를 호출할 때만 사용합니다. MyBatis XML의 행 타입은 `com.standard.common.util.CamelMap`의 별칭 `camelMap`으로 통일합니다. 행 순서는 ORDER BY로 지정하고 JSON 객체 키 순서는 보장하지 않습니다.
+업무 API의 JSON 본문은 Map 또는 List로 반환합니다. DTO는 백엔드에서 외부 API를 호출할 때만 사용합니다. MyBatis XML의 행 타입은 `resultType="map"`으로 통일합니다. 행 순서는 ORDER BY로 지정하고 JSON 객체 키 순서는 보장하지 않습니다.
 
-- 목록은 `List<CamelMap>`이며 페이징 응답 Map의 `list`에 담습니다. 첫 페이지에는 `totalCount`를 포함합니다.
-- 상세는 `CamelMap`이며 결과가 없으면 `{}`를 반환합니다. 목록이 비면 `list`는 `[]`입니다.
+- 목록은 `List<Map<String, Object>>`이며 페이징 응답 Map의 `list`에 담습니다. 첫 페이지에는 `totalCount`를 포함합니다.
+- 상세는 `Map<String, Object>`이며 결과가 없으면 `{}`를 반환합니다. 목록이 비면 `list`는 `[]`입니다.
 - COUNT 결과의 `total_count`는 `totalCount`로 변환합니다. 편집 응답은 사번을 담은 Map입니다.
 
 
@@ -97,7 +97,7 @@ POST 경로의 마지막 부분과 Controller, Service, Mapper, MyBatis SQL ID�
 
 DB마다 인터페이스와 XML을 독립적으로 작성하고 XML namespace에 해당 인터페이스의 전체 경로를 지정합니다. JPA도 jpa.entity와 jpa.repository 아래에서 oracle, postgresql로 구분합니다. PostgreSQL 검증용 Mapper는 테스트에만 포함됩니다.
 
-MyBatis 자동 매핑 시 CamelMapWrapperFactory가 EMP_NO를 empNo로 변환합니다. 이후 CamelMap은 HashMap과 똑같이 동작합니다. 서비스에서 EMP_NO를 추가해도 기존 empNo를 덮어쓰지 않습니다. ExcelUtil.download에는 파일명, 시트명, 순서가 있는 컬럼 목록, 데이터를 전달합니다. null은 엑셀에서만 빈칸으로 표시합니다.
+MyBatis 자동 매핑 시 CamelMapWrapperFactory가 EMP_NO를 empNo로 변환합니다. 조회 결과는 일반 HashMap입니다. JDBC의 값과 타입은 변환하지 않으며 이미 camelCase인 별칭은 유지합니다. 서비스에서 EMP_NO를 추가해도 기존 empNo를 덮어쓰지 않습니다. ExcelUtil.download에는 파일명, 시트명, 순서가 있는 컬럼 목록, 데이터를 전달합니다. null은 엑셀에서만 빈칸으로 표시합니다.
 
 ## 개발 로그와 오류 응답
 

@@ -4,4 +4,10 @@
     <select id="selectProbe" resultType="int">
         SELECT 1
     </select>
+    <select id="selectMapProbe" parameterType="map" resultType="map">
+        SELECT CAST(#{RAW_KEY} AS VARCHAR) AS TEXT_VALUE
+             , 42 AS "item_count"
+             , CAST(NULL AS VARCHAR) AS EMPTY_VALUE
+             , 'alias' AS "alreadyCamel"
+    </select>
 </mapper>

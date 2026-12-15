@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.standard.mybatis.mapper.oracle.OracleEmployeeMapper">
 
-    <select id="selectEmployeeCount" parameterType="map" resultType="camelMap">
+    <select id="selectEmployeeCount" parameterType="map" resultType="map">
         SELECT COUNT(*) AS TOTAL_COUNT
           FROM EMPLOYEE A
          WHERE A.COMPANY_CD = #{pCompanyCd}
@@ -11,7 +11,7 @@
         </if>
     </select>
 
-    <select id="selectEmployeeList" parameterType="map" resultType="camelMap">
+    <select id="selectEmployeeList" parameterType="map" resultType="map">
         SELECT A.EMP_NO
              , A.COMPANY_CD
              , A.EMP_NM
@@ -25,7 +25,7 @@
          FETCH NEXT #{pPageSize} ROWS ONLY
     </select>
 
-    <select id="selectEmployeeExcelList" parameterType="map" resultType="camelMap">
+    <select id="selectEmployeeExcelList" parameterType="map" resultType="map">
         SELECT A.EMP_NO
              , A.COMPANY_CD
              , A.EMP_NM
@@ -37,7 +37,7 @@
         ORDER BY A.EMP_NO
     </select>
 
-    <select id="selectEmployeeDetail" parameterType="map" resultType="camelMap">
+    <select id="selectEmployeeDetail" parameterType="map" resultType="map">
         SELECT A.EMP_NO
              , A.COMPANY_CD
              , A.EMP_NM
