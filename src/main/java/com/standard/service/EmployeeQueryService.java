@@ -1,6 +1,7 @@
 package com.standard.service;
 
 import com.standard.common.util.CamelMap;
+import com.standard.common.util.MapUtil;
 import com.standard.mapper.oracle.OracleEmployeeMapper;
 import java.util.List;
 import java.util.Map;
@@ -34,7 +35,13 @@ public class EmployeeQueryService {
     return rows;
   }
 
-  public CamelMap selectEmployeeDetail(Map<String, Object> params) {
+  public CamelMap selectEmployeeDetail(Map<String, String> paramMap) {
+    Map<String, Object> params =
+        Map.of(
+            "pCompanyCd",
+            MapUtil.getString(paramMap, "pCompanyCd"),
+            "pEmpNo",
+            MapUtil.getLong(paramMap, "pEmpNo"));
     var row = mapper.selectEmployeeDetail(params);
     log.info("Result Count = {}", row == null ? 0 : 1);
     return row == null ? new CamelMap() : row;

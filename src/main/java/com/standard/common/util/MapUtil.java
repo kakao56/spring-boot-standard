@@ -32,4 +32,17 @@ public final class MapUtil {
       throw new ResponseStatusException(BAD_REQUEST, key + " 정수 형식 오류");
     }
   }
+
+  /** 사번 등 양수 식별자를 읽는다. */
+  public static long getLong(Map<String, String> map, String key) {
+    try {
+      long value = Long.parseLong(getString(map, key));
+      if (value > 0) {
+        return value;
+      }
+    } catch (NumberFormatException ignored) {
+      // 범위와 형식 오류에 같은 응답을 사용한다.
+    }
+    throw new ResponseStatusException(BAD_REQUEST, key + " 양의 정수 필요");
+  }
 }

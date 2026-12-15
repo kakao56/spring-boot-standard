@@ -1,10 +1,13 @@
 package com.standard.service;
 
-import static org.springframework.http.HttpStatus.*;
+import static org.springframework.http.HttpStatus.BAD_REQUEST;
+import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 import com.standard.common.constant.Standard;
+import com.standard.common.util.MapUtil;
 import com.standard.entity.Employee;
 import com.standard.repository.oracle.OracleEmployeeRepository;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,18 +20,41 @@ import org.springframework.web.server.ResponseStatusException;
 public class EmployeeCommandService {
   private final OracleEmployeeRepository repository;
 
-  public long execute(String action, String company, long id, String name) {
-    if ("insert".equals(action)) return repository.save(new Employee(company, name)).getEmpNo();
+  /** 사원을 등록하고 생성된 사번을 반환한다. */
+  public Map<String, Long> insertEmployee(Map<String, String> paramMap) {
     Employee employee =
-        repository
-            .findById(id)
-            .filter(e -> company.equals(e.getCompanyCd()))
-            .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "사원 없음"));
-    switch (action) {
-      case "update" -> employee.rename(name);
-      case "delete" -> repository.delete(employee);
-      default -> throw new ResponseStatusException(BAD_REQUEST);
+        new Employee(field(paramMap, "pCompanyCd", 30), field(paramMap, "pEmpNm", 100));
+    return Map.of("empNo", repository.save(employee).getEmpNo());
+  }
+
+  /** 사원명을 변경한다. */
+  public Map<String, Long> updateEmployee(Map<String, String> paramMap) {
+    String name = field(paramMap, "pEmpNm", 100);
+    Employee employee = selectEmployee(paramMap);
+    employee.rename(name);
+    return Map.of("empNo", employee.getEmpNo());
+  }
+
+  /** 요청한 회사 소속 사원만 삭제한다. */
+  public Map<String, Long> deleteEmployee(Map<String, String> paramMap) {
+    Employee employee = selectEmployee(paramMap);
+    repository.delete(employee);
+    return Map.of("empNo", employee.getEmpNo());
+  }
+
+  private Employee selectEmployee(Map<String, String> paramMap) {
+    String company = field(paramMap, "pCompanyCd", 30);
+    return repository
+        .findById(MapUtil.getLong(paramMap, "pEmpNo"))
+        .filter(e -> company.equals(e.getCompanyCd()))
+        .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "사원 없음"));
+  }
+
+  private static String field(Map<String, String> paramMap, String key, int maxLength) {
+    String value = MapUtil.getString(paramMap, key);
+    if (value.length() > maxLength) {
+      throw new ResponseStatusException(BAD_REQUEST, key + " 길이 초과");
     }
-    return id;
+    return value;
   }
 }

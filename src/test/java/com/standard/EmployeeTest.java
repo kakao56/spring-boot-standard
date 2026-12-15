@@ -39,13 +39,13 @@ class EmployeeTest {
           1,
           ((Number)
                   postgres
-                      .selectEmployeeCount(java.util.Map.of("companyCd", "B"))
+                      .selectEmployeeCount(java.util.Map.of("pCompanyCd", "B"))
                       .get("totalCount"))
               .longValue());
       call(
               "selectEmployeeList",
               """
-              {"companyCd":"B","db":"postgres"}
+              {"pCompanyCd":"B","db":"postgres"}
               """)
           .andExpect(jsonPath("$.totalCount").value(0));
     } finally {
@@ -57,20 +57,20 @@ class EmployeeTest {
   void roundTrip() throws Exception {
     String company =
         """
-        {"companyCd":"A"}
+        {"pCompanyCd":"A"}
         """;
     String create =
         """
-        {"companyCd":"A","empNm":"김테스트"}
+        {"pCompanyCd":"A","pEmpNm":"김테스트"}
         """;
     byte[] response =
-        call("insert", create)
+        call("insertEmployee", create)
             .andExpect(status().isOk())
             .andReturn()
             .getResponse()
             .getContentAsByteArray();
     long id = json.readTree(response).get("empNo").asLong();
-    String key = "{\"companyCd\":\"A\",\"empNo\":\"" + id + "\"}";
+    String key = "{\"pCompanyCd\":\"A\",\"pEmpNo\":\"" + id + "\"}";
     call("selectEmployeeList", company)
         .andExpect(jsonPath("$.pageNo").value(1))
         .andExpect(jsonPath("$.pageSize").value(20))
@@ -79,22 +79,22 @@ class EmployeeTest {
     assertEquals(
         0,
         ((Number)
-                postgres.selectEmployeeCount(java.util.Map.of("companyCd", "A")).get("totalCount"))
+                postgres.selectEmployeeCount(java.util.Map.of("pCompanyCd", "A")).get("totalCount"))
             .longValue());
     call(
             "selectEmployeeList",
             """
-            {"companyCd":"A","pageNo":"2"}
+            {"pCompanyCd":"A","pPageNo":"2"}
             """)
         .andExpect(jsonPath("$.totalCount").doesNotExist())
         .andExpect(jsonPath("$.list").isEmpty());
-    call("update", key.replace("}", ",\"empNm\":\"수정\"}")).andExpect(status().isOk());
+    call("updateEmployee", key.replace("}", ",\"pEmpNm\":\"수정\"}")).andExpect(status().isOk());
     call("selectEmployeeDetail", key).andExpect(jsonPath("$.empNm").value("수정"));
     byte[] file =
         call(
                 "selectEmployeeList",
                 """
-                {"companyCd":"A","type":"EXCEL","pageNo":"2"}
+                {"pCompanyCd":"A","pType":"EXCEL","pPageNo":"2"}
                 """)
             .andExpect(status().isOk())
             .andReturn()
@@ -103,8 +103,37 @@ class EmployeeTest {
     try (var book = new XSSFWorkbook(new ByteArrayInputStream(file))) {
       assertEquals("수정", book.getSheetAt(0).getRow(1).getCell(2).getStringCellValue());
     }
-    call("delete", key).andExpect(status().isOk());
+    call("deleteEmployee", key).andExpect(status().isOk());
     call("selectEmployeeDetail", key).andExpect(content().string("{}"));
+  }
+
+  @Test
+  void requiredKeysAndNumericValidation() throws Exception {
+    call(
+            "updateEmployee",
+            """
+            {"pCompanyCd":"A","pEmpNo":"1"}
+            """)
+        .andExpect(status().isBadRequest())
+        .andExpect(
+            content()
+                .string(
+                    """
+                    ["pCompanyCd","pEmpNo","pEmpNm"]
+                    """
+                        .strip()));
+    call(
+            "selectEmployeeDetail",
+            """
+            {"pCompanyCd":"A","pEmpNo":"abc"}
+            """)
+        .andExpect(status().isBadRequest());
+    call(
+            "selectEmployeeList",
+            """
+            {"pCompanyCd":"A","pPageSize":"1001"}
+            """)
+        .andExpect(status().isBadRequest());
   }
 
   @Test
@@ -112,10 +141,10 @@ class EmployeeTest {
     for (String body :
         new String[] {
           "{}",
-          "{\"companyCd\":null}",
-          "{\"companyCd\":\"  \"}",
-          "{\"companyCd\":\"A\",\"pageNo\":\"0\"}",
-          "{\"companyCd\":\"A\",\"pageSize\":\"abc\"}"
+          "{\"pCompanyCd\":null}",
+          "{\"pCompanyCd\":\"  \"}",
+          "{\"pCompanyCd\":\"A\",\"pPageNo\":\"0\"}",
+          "{\"pCompanyCd\":\"A\",\"pPageSize\":\"abc\"}"
         }) {
       call("selectEmployeeList", body).andExpect(status().isBadRequest());
     }
@@ -130,6 +159,6 @@ class EmployeeTest {
         .andExpect(
             content()
                 .string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("{db}"))))
-        .andExpect(content().string(org.hamcrest.Matchers.containsString("companyCd")));
+        .andExpect(content().string(org.hamcrest.Matchers.containsString("pCompanyCd")));
   }
 }

@@ -27,7 +27,8 @@ public class LoggingAspect {
       for (Object arg : point.getArgs()) {
         if (arg instanceof Map<?, ?> map) {
           Map<String, String> safe = new LinkedHashMap<>();
-          for (String key : List.of("companyCd", "empNo", "empNm", "pageNo", "pageSize", "type")) {
+          for (String key :
+              List.of("pCompanyCd", "pEmpNo", "pEmpNm", "pPageNo", "pPageSize", "pType")) {
             if (map.containsKey(key)) {
               safe.put(
                   key,

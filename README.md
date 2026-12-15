@@ -17,22 +17,22 @@ java -jar build/libs/spring-boot-standard.jar
 
 ```sh
 base=http://127.0.0.1:8080/api/employee
-curl "$base/insert" -H 'Content-Type: application/json' -d '{"companyCd":"1000","empNm":"홍길동"}'
-curl "$base/selectEmployeeList" -H 'Content-Type: application/json' -d '{"companyCd":"1000","pageNo":"1","pageSize":"20"}'
-curl "$base/selectEmployeeList" -H 'Content-Type: application/json' -d '{"companyCd":"1000","type":"EXCEL"}' -o employees.xlsx
+curl "$base/insertEmployee" -H 'Content-Type: application/json' -d '{"pCompanyCd":"1000","pEmpNm":"홍길동"}'
+curl "$base/selectEmployeeList" -H 'Content-Type: application/json' -d '{"pCompanyCd":"1000","pPageNo":"1","pPageSize":"20"}'
+curl "$base/selectEmployeeList" -H 'Content-Type: application/json' -d '{"pCompanyCd":"1000","pType":"EXCEL"}' -o employees.xlsx
 ```
 
-모든 업무 API는 POST /api/employee 아래에 있습니다. 요청은 문자열 키와 값으로 구성된 JSON 객체입니다. 필수값 누락, null, 공백은 HTTP 400입니다.
+모든 업무 API는 POST /api/employee 아래에 있습니다. 요청은 문자열 키와 값으로 구성된 JSON 객체입니다. 입력 키에만 p 접두어를 붙입니다. 필수값 누락, null, 공백은 HTTP 400과 필수 키 전체 목록을 반환합니다.
 
 | 경로 | 필수 키 | 동작 |
 |---|---|---|
-| /insert | companyCd, empNm | 자동 발급된 empNo 반환 |
-| /selectEmployeeList | companyCd | empNm 정확히 일치 검색, pageNo 기본 1, pageSize 기본 20 및 최대 1000 |
-| /selectEmployeeDetail | companyCd, empNo | 없으면 빈 객체 |
-| /update | companyCd, empNo, empNm | 사원명 변경 |
-| /delete | companyCd, empNo | 사원 삭제 |
+| /insertEmployee | pCompanyCd, pEmpNm | 자동 발급된 empNo 반환 |
+| /selectEmployeeList | pCompanyCd | pEmpNm 정확히 일치 검색, pPageNo 기본 1, pPageSize 기본 20 및 최대 1000 |
+| /selectEmployeeDetail | pCompanyCd, pEmpNo | 없으면 빈 객체 |
+| /updateEmployee | pCompanyCd, pEmpNo, pEmpNm | 사원명 변경 |
+| /deleteEmployee | pCompanyCd, pEmpNo | 사원 삭제 |
 
-목록은 첫 페이지에만 totalCount를 반환하며 0건이면 목록 SQL을 생략합니다. 두 번째 페이지부터는 목록만 조회합니다. 조회에 별도 트랜잭션이 없어 동시 편집 시 건수와 목록이 달라질 수 있습니다. type을 EXCEL로 지정하면 페이징 없이 전체 검색 결과를 XLSX로 받습니다. 0건도 헤더를 반환합니다. 샘플은 전체 목록과 파일을 메모리에 담으므로 대량 처리에는 스트리밍이 필요합니다.
+목록은 첫 페이지에만 totalCount를 반환하며 0건이면 목록 SQL을 생략합니다. 두 번째 페이지부터는 목록만 조회합니다. 조회에 별도 트랜잭션이 없어 동시 편집 시 건수와 목록이 달라질 수 있습니다. pType을 EXCEL로 지정하면 페이징 없이 전체 검색 결과를 XLSX로 받습니다. 0건도 헤더를 반환합니다. 샘플은 전체 목록과 파일을 메모리에 담으므로 대량 처리에는 스트리밍이 필요합니다.
 
 ## 소스를 읽는 순서
 
@@ -49,7 +49,7 @@ curl "$base/selectEmployeeList" -H 'Content-Type: application/json' -d '{"compan
 java -jar build/libs/spring-boot-standard.jar --spring.profiles.active=real
 ```
 
-real에서는 테이블 구조만 검증하고 SQL 전문 출력은 끄며 요청값은 가립니다. 인증과 회사별 접근 제어가 없으므로 로컬 전용으로 사용하세요. companyCd는 검색 조건입니다. 실제 권한 검증은 별도로 필요합니다.
+real에서는 테이블 구조만 검증하고 SQL 전문 출력은 끄며 요청값은 가립니다. 인증과 회사별 접근 제어가 없으므로 로컬 전용으로 사용하세요. pCompanyCd는 검색 조건입니다. 실제 권한 검증은 별도로 필요합니다.
 
 ## 검증
 
@@ -70,4 +70,4 @@ Java 소스와 테스트에는 google-java-format 1.25.2 기본 스타일을 사
 
 ## 조회 이름 규칙
 
-POST 경로의 마지막 부분과 Controller, Service, Mapper, MyBatis SQL ID에 같은 이름을 씁니다. 목록은 `selectEmployeeList`, 상세는 `selectEmployeeDetail`입니다. 목록 요청에서 첫 페이지 건수는 `selectEmployeeCount`, `type=EXCEL` 다운로드는 `selectEmployeeExcelList`를 내부 호출합니다.
+POST 경로의 마지막 부분과 Controller, Service, Mapper, MyBatis SQL ID에 같은 이름을 씁니다. 목록은 `selectEmployeeList`, 상세는 `selectEmployeeDetail`입니다. 목록 요청에서 첫 페이지 건수는 `selectEmployeeCount`, `pType=EXCEL` 다운로드는 `selectEmployeeExcelList`를 내부 호출합니다.
