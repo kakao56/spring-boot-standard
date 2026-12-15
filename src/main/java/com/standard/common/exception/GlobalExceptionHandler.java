@@ -2,6 +2,7 @@ package com.standard.common.exception;
 
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +17,12 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 @Slf4j
 @RestControllerAdvice(basePackages = "com.standard.controller")
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+  private final boolean logStackTrace;
+
+  public GlobalExceptionHandler(Environment environment) {
+    logStackTrace = environment.matchesProfiles("(local | dev) & !real & !prod");
+  }
+
   @Override
   protected ResponseEntity<Object> handleHttpMessageNotReadable(
       HttpMessageNotReadableException ex,
@@ -36,7 +43,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
   @ExceptionHandler(Exception.class)
   public ResponseEntity<?> unexpected(Exception e) {
-    log.error("처리 실패 {}", e.getClass().getName());
+    if (logStackTrace) {
+      log.error("처리 실패", e);
+    } else {
+      log.error("처리 실패 {}", e.getClass().getName());
+    }
     return ResponseEntity.internalServerError().body(Map.of("message", "서버 처리 중 오류가 발생했습니다."));
   }
 }

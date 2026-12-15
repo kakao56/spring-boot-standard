@@ -6,6 +6,8 @@
     </select>
     <select id="selectMapProbe" parameterType="map" resultType="map">
         SELECT CAST(#{RAW_KEY} AS VARCHAR) AS TEXT_VALUE
+             , 'A' AS A_CD
+             , 7 AS "x_id"
              , 42 AS "item_count"
              , CAST(NULL AS VARCHAR) AS EMPTY_VALUE
              , 'alias' AS "alreadyCamel"

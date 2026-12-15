@@ -7,6 +7,7 @@ import org.apache.ibatis.reflection.wrapper.MapWrapper;
 import org.apache.ibatis.reflection.wrapper.ObjectWrapper;
 import org.apache.ibatis.reflection.wrapper.ObjectWrapperFactory;
 import org.springframework.jdbc.support.JdbcUtils;
+import org.springframework.util.StringUtils;
 
 /** MyBatis가 조회 컬럼에 대응할 키를 찾을 때만 이름을 변환한다. */
 final class CamelMapWrapperFactory implements ObjectWrapperFactory {
@@ -24,7 +25,9 @@ final class CamelMapWrapperFactory implements ObjectWrapperFactory {
         if (!name.contains("_") && !name.equals(name.toUpperCase(Locale.ROOT))) {
           return name;
         }
-        return JdbcUtils.convertUnderscoreNameToPropertyName(name.toLowerCase(Locale.ROOT));
+        // JdbcUtils가 A_CD를 ACd로 변환하는 경우에도 첫 글자는 소문자로 맞춘다.
+        return StringUtils.uncapitalize(
+            JdbcUtils.convertUnderscoreNameToPropertyName(name.toLowerCase(Locale.ROOT)));
       }
     };
   }

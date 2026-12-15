@@ -63,6 +63,8 @@ class EmployeeTest {
     assertEquals(42, rMap.get("itemCount"));
     assertEquals(true, rMap.containsKey("emptyValue"));
     assertEquals(null, rMap.get("emptyValue"));
+    assertEquals("A", rMap.get("aCd"));
+    assertEquals(7, rMap.get("xId"));
     assertEquals("alias", rMap.get("alreadyCamel"));
     assertEquals(java.util.Map.of("RAW_KEY", "  Ab_C  "), params);
   }
